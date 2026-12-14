@@ -85,7 +85,6 @@ final class Shelf: NSObject, NSApplicationDelegate {
     }
     @objc func configure() {
         panel.orderOut(nil)
-        if !AXIsProcessTrusted() { expandBar() }
     }
     func openDefault() {
         guard let s = NSScreen.main else { return }
@@ -121,7 +120,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
     func reload() {
         model.message = ""
         model.trusted = AXIsProcessTrusted()
-        guard model.trusted else { expandBar(); return }
+        guard model.trusted else { return }
         guard !model.scanning else { return }
         model.scanning = true
         let apps = NSWorkspace.shared.runningApplications.filter {
@@ -140,7 +139,6 @@ final class Shelf: NSObject, NSApplicationDelegate {
             let found = discover(apps, bars: bars)
             DispatchQueue.main.async {
                 self.model.update(found)
-                self.checkBar(found)
                 self.model.scanning = false
             }
         }

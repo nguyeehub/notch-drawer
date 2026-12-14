@@ -71,8 +71,8 @@ struct Drawer: View {
             } else {
                 if model.setup {
                     HStack {
-                        Text("⌘-drag apps left of the divider and macOS controls to its right. Keep NotchShelf on the right.").font(.callout).fixedSize(horizontal:false, vertical:true)
-                        Button("Done", action: model.finishSetup).disabled(model.scanning)
+                        Text("⌘-drag icons to arrange them. Everything left of │ will hide. Keep NotchShelf on the right.").font(.callout).fixedSize(horizontal:false, vertical:true)
+                        Button("Done", action: model.finishSetup)
                     }
                 }
                 section(false)

@@ -16,8 +16,8 @@ Enable NotchShelf under **System Settings → Privacy & Security → Accessibili
 ## One-time setup
 
 1. Locate the thin divider beside NotchShelf in your menu bar.
-2. Hold Command and drag third-party icons to its left. Keep NotchShelf and macOS controls such as Input, Battery and Wi-Fi on the right. You can also move the divider itself.
-3. Open the notch or click NotchShelf, then choose **Done**. If any detected items are on the wrong side, move the items listed and try again.
+2. Hold Command and drag any icons or the divider itself. Everything left of the divider hides, including macOS controls. Keep NotchShelf to the right so its menu stays available.
+3. Open the notch or click NotchShelf, then choose **Done**. The divider works independently of Accessibility. Hidden macOS controls stay out of the drawer. To use them again, reopen Arrange Menu Bar and move them right.
 4. Right-click the NotchShelf menu bar icon and choose **Arrange Menu Bar** to change the split later.
 
 NotchShelf expands an empty status item to push the icons on its left offscreen. Quitting removes it, restoring the available menu bar space. Command-drag changes you make during setup remain part of your normal macOS order. Original overflow and other menu bar managers can still hide items. Avoid running two collapsing dividers at the same time.

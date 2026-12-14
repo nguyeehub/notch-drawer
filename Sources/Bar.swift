@@ -3,6 +3,7 @@ import Cocoa
 extension Shelf {
     func installBar() {
         let prefs = UserDefaults.standard
+        let hasLayout = prefs.object(forKey:"NSStatusItem Preferred Position Divider") != nil
         // Both start at the same insertion point. macOS remembers later Command-drags.
         for key in ["Shelf", "Divider"] {
             let position = "NSStatusItem Preferred Position " + key
@@ -21,9 +22,15 @@ extension Shelf {
         self.divider = divider
         divider.button?.target = self
         divider.button?.action = #selector(showSetup)
-        divider.button?.toolTip = "Apps on the left • macOS and NotchShelf on the right"
+        divider.button?.toolTip = "Everything to the left will hide"
         expandBar()
-        model.setup = !prefs.bool(forKey:"configured")
+        model.setup = !hasLayout && !prefs.bool(forKey:"configured")
+        if !model.setup {
+            DispatchQueue.main.asyncAfter(deadline:.now() + 0.4) { [weak self] in
+                guard let self, !model.setup else { return }
+                collapseBar()
+            }
+        }
         model.finishSetup = { [weak self] in self?.completeSetup() }
     }
 
@@ -41,32 +48,21 @@ extension Shelf {
     }
 
     @objc func completeSetup() {
-        guard AXIsProcessTrusted() else { openDefault(); return }
-        guard !model.scanning else { return }
         panel.orderOut(nil)
-        model.setup = false
-        reload()
+        collapseBar()
     }
 
-    func checkBar(_ found: [Item]) {
-        guard !model.setup, let edge = divider?.button?.window?.frame.maxX,
-              let icon = status?.button?.window?.frame, let screen = NSScreen.screens.first else { return }
-        let native = found.filter { $0.native && $0.rect.midX < edge && $0.rect.minX >= screen.frame.minX }
-        let remaining = found.filter { !$0.native && $0.rect.midX > edge && $0.rect.midX < screen.frame.maxX }
-        if icon.midX < edge || !screen.frame.intersects(icon) || !native.isEmpty || !remaining.isEmpty {
-            model.setup = true
-            expandBar()
-            if icon.midX < edge || !screen.frame.intersects(icon) {
-                model.message = "Move NotchShelf to the right of the divider."
-            } else if !native.isEmpty {
-                let names = native.prefix(3).map { $0.name == "TextInputMenuAgent" ? "Input menu" : String($0.detail.prefix(26)) }
-                model.message = "Move right  •  " + names.joined(separator:", ")
-            } else {
-                model.message = "Move left  •  " + remaining.prefix(3).map(\.name).joined(separator:", ")
-            }
-            if !panel.isVisible, let s = NSScreen.main { present(s,x:s.frame.midX) }
+    // Divider placement is independent of item discovery and Accessibility access.
+    func collapseBar() {
+        guard let edge = divider?.button?.window?.frame.maxX,
+              let icon = status?.button?.window?.frame,
+              icon.midX >= edge, NSScreen.screens.contains(where: { $0.frame.intersects(icon) }) else {
+            showSetup()
+            model.message = "Move NotchShelf to the right of the divider so you can still quit."
             return
         }
+        model.setup = false
+        model.message = ""
         UserDefaults.standard.set(true,forKey:"configured")
         divider?.button?.title = ""
         divider?.button?.isEnabled = false
