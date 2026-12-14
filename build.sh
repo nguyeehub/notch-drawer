@@ -1,10 +1,10 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-app=build/NotchShelf.app
+app="build/Notch Drawer.app"
 mkdir -p "$app/Contents/MacOS"
 export MACOSX_DEPLOYMENT_TARGET=14.0
-swiftc -module-cache-path "${SWIFT_MODULE_CACHE_PATH:-build/cache}" -O Sources/*.swift -o "$app/Contents/MacOS/NotchShelf"
+swiftc -module-cache-path "${SWIFT_MODULE_CACHE_PATH:-build/cache}" -O Sources/*.swift -o "$app/Contents/MacOS/NotchDrawer"
 cp Info.plist "$app/Contents/"
 codesign --force --sign "${SIGN_IDENTITY:--}" "$app"
 codesign --verify --strict "$app"

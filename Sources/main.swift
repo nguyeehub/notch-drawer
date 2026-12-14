@@ -15,7 +15,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
     var activationID = UUID()
     var revealing = false
     var monitors = [Any]()
-    let worker = DispatchQueue(label: "local.notchshelf.discovery", qos: .userInitiated)
+    let worker = DispatchQueue(label: "local.notchdrawer.discovery", qos: .userInitiated)
     var forceIcon = CommandLine.arguments.contains("--icon")
     func applicationDidFinishLaunching(_ notification: Notification) {
         panel.level = .popUpMenu

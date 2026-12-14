@@ -106,7 +106,7 @@ struct Drawer: View {
                     .help("Hold an icon and drag it here to hide it")
                     .accessibilityElement(children:.combine)
                     .accessibilityAction { model.toggleHidden() }
-                } else { Text("NotchShelf").font(.headline); Spacer() }
+                } else { Text("Notch Drawer").font(.headline); Spacer() }
                 if model.scanning { ProgressView().controlSize(.mini) }
                 Button(action:model.keyboard) {
                     Image(systemName:"keyboard").font(.system(size:15)).frame(width:26,height:24)
@@ -120,7 +120,7 @@ struct Drawer: View {
                 }
                 Button { NSApp.terminate(nil) } label: {
                     Image(systemName:"power").frame(width:24,height:24)
-                }.help("Quit NotchShelf").accessibilityLabel("Quit NotchShelf")
+                }.help("Quit Notch Drawer").accessibilityLabel("Quit Notch Drawer")
             }.buttonStyle(.borderless).frame(height:26)
             if model.trusted && (model.expanded || model.closing) {
                 section(true).allowsHitTesting(model.expanded).accessibilityHidden(!model.expanded)

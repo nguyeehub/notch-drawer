@@ -1,7 +1,7 @@
 import Cocoa
 
 // Load template artwork from the user's installed apps. No app artwork is
-// distributed with NotchShelf, and no executable code is loaded from a bundle.
+// distributed with Notch Drawer, and no executable code is loaded from a bundle.
 enum Glyphs {
     static let cache = NSCache<NSString, NSImage>()
 

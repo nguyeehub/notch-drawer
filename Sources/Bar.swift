@@ -51,8 +51,8 @@ extension Shelf {
         let icon = NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
         icon.autosaveName = "Shelf"
         status = icon
-        icon.button?.image = NSImage(systemSymbolName:"rectangle.topthird.inset.filled",accessibilityDescription:"NotchShelf")
-        icon.button?.toolTip = "NotchShelf • Right-click for settings and Quit"
+        icon.button?.image = NSImage(systemSymbolName:"rectangle.topthird.inset.filled",accessibilityDescription:"Notch Drawer")
+        icon.button?.toolTip = "Notch Drawer • Right-click for settings and Quit"
         icon.button?.target = self
         icon.button?.action = #selector(iconClick)
         icon.button?.sendAction(on: [.leftMouseUp,.rightMouseUp])
@@ -62,7 +62,7 @@ extension Shelf {
         divider?.length = 14
         divider?.button?.isEnabled = true
         divider?.button?.title = "│"
-        divider?.button?.setAccessibilityLabel("NotchShelf divider")
+        divider?.button?.setAccessibilityLabel("Notch Drawer divider")
     }
 
     @objc func showSetup() {
@@ -84,7 +84,7 @@ extension Shelf {
                   let icon = status.button?.window?.frame,
                   icon.midX >= edge, NSScreen.screens.contains(where: { $0.frame.intersects(icon) }) else {
                 showSetup()
-                model.message = "Move NotchShelf to the right of the divider to keep the launcher visible."
+                model.message = "Move Notch Drawer to the right of the divider to keep the launcher visible."
                 return
             }
         }
@@ -105,13 +105,13 @@ extension Shelf {
                 let item = menu.addItem(withTitle:title,action:selector,keyEquivalent:"")
                 item.target = self
             }
-            option("Open NotchShelf",#selector(showDrawer))
+            option("Open Notch Drawer",#selector(showDrawer))
             let input = menu.addItem(withTitle:"Keyboard Input",action:nil,keyEquivalent:"")
             input.submenu = inputMenu()
             option("Arrange Menu Bar…",#selector(showSetup))
             if model.setup { option("Finish Setup",#selector(completeSetup)) }
             menu.addItem(.separator())
-            option("Quit NotchShelf",#selector(quit))
+            option("Quit Notch Drawer",#selector(quit))
             if let button = status?.button {
                 menu.popUp(positioning:nil, at:NSPoint(x:0,y:button.bounds.maxY+3), in:button)
             }

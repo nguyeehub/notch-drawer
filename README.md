@@ -1,46 +1,88 @@
-# NotchShelf
+# Notch Drawer
 
-A lightweight local menu bar drawer for macOS 14 and later. Built in Swift with AppKit and SwiftUI, tested on macOS 26. No package dependencies, analytics, network access or screen capture.
+Click your Mac’s notch to open a compact drawer of menu bar apps. Click an icon to use its menu, right-click for its secondary action, or tuck rarely used apps into **Hidden**.
 
-## Build and use
+![Opening Notch Drawer and expanding the Hidden row](docs/open-drawer.gif)
 
-Install Xcode Command Line Tools. From a checkout run
+On a notched Mac, the drawer takes up no permanent menu bar space. If no notched display is connected, a menu bar button opens the same drawer.
+
+## Install
+
+You’ll need macOS 14 or later and recent Xcode Command Line Tools. If you don’t have the tools yet, run `xcode-select --install` and finish the installer first.
 
 ```sh
+git clone https://github.com/nguyeehub/notch-drawer.git
+cd notch-drawer
 ./build.sh test
-open build/NotchShelf.app
+open "build/Notch Drawer.app"
 ```
 
-Enable NotchShelf under **System Settings → Privacy & Security → Accessibility**. This powerful permission allows the app to find menu bar extras and request actions from their owners. The app monitors mouse clicks for notch activation and dismissal. You can revoke access in the same settings pane.
+The build uses Swift, AppKit and SwiftUI with no third-party packages. You can run the app from the build folder. If you prefer Applications, move it there before granting access.
 
-## One-time setup
+Choose **Allow Accessibility** and enable **Notch Drawer** under **System Settings → Privacy & Security → Accessibility**. Reopen the drawer and click **Refresh**.
 
-1. Locate the thin vertical divider in your menu bar.
-2. Hold Command and drag any icons or the divider itself. Everything left of the divider hides, including macOS controls. If there is no notch, keep the NotchShelf launcher on the right.
-3. Open the drawer, then choose **Done**. The divider works independently of Accessibility. Hidden macOS controls stay out of the drawer. To use them again, reopen Arrange Menu Bar and move them right.
-4. Right-click **Refresh** in the drawer and choose **Arrange Menu Bar** to change the split later.
+## Choose what stays in the menu bar
 
-NotchShelf expands an empty status item to push the icons on its left offscreen. Quitting removes it, restoring the available menu bar space. Command-drag changes you make during setup remain part of your normal macOS order. Original overflow and other menu bar managers can still hide items. Avoid running two collapsing dividers at the same time.
+1. On first launch, find the vertical divider **│** in the macOS menu bar. To bring it back later, **right-click Refresh** in the drawer and choose **Arrange Menu Bar…**.
+2. Hold **⌘ Command** and drag icons in the macOS menu bar. Everything **left** of the divider hides. Everything **right** stays visible, space permitting. You can move the divider itself, too.
+3. Click the notch to reopen the drawer if it closed, then click **Done**.
 
-## Compact shelf
+![Right-clicking Refresh, choosing Arrange Menu Bar, moving an icon to the right of the divider and clicking Done](docs/arrange-menu-bar.gif)
 
-The panel fits up to ten icons per row and expands only for additional rows and the open Hidden section. After four rows in a section, scroll for more. The panel clips its glass surface to a rounded outline and disables the rectangular window shadow.
+**Keep system controls you use on the right.** The divider hides Apple controls too, and they don’t appear in the app grid. The keyboard button lets you switch input languages even if the original Input menu is hidden. On a Mac without a notch, keep the drawer’s launcher on the right.
 
-NotchShelf reads static menu bar templates from installed app resources when available. When a template is unavailable, the shelf and drag preview use the app’s own full-colour icon. App names appear on hover and are available to VoiceOver. Live menu text, badges and status changes are not mirrored. No Screen Recording permission is required.
+## Clicks and shortcuts
 
-## Everyday controls
+| Action | What happens |
+| --- | --- |
+| Click the notch or fallback launcher | Open or close the drawer. |
+| Click an app | Ask the app to open its usual menu or perform its primary action. |
+| Right-click or Control-click an app | Request its secondary menu. Some apps give both buttons the same action. |
+| Option-click an app | Temporarily reveal the menu bar icons for apps that need a visible icon to open correctly. |
+| Hover over an icon | See the app name and any extra description it provides. |
+| Click the keyboard | Choose one of your enabled keyboard inputs. |
+| Click Refresh | Scan again for running apps and menu bar items. |
+| **Right-click Refresh** | Choose **Arrange Menu Bar…** to change the divider position. |
+| Press Escape or click outside | Close the drawer. |
+| Click the power button after Refresh | Quit Notch Drawer and release the menu bar space it occupied. |
 
-- Click the notch to open the drawer. When no notched display is connected, use the NotchShelf menu bar button. Escape or an outside click closes it.
-- Click the **keyboard** button in the drawer to switch between enabled keyboard languages. This works even when the original Input menu is hidden and does not require Accessibility.
-- Click, right-click or Control-click an app for its own action. Apps that omit Accessibility support may be missing or ignore offscreen clicks. The drawer shows app icons, excluding Apple system items.
-- On a notched display, normal clicks move the hidden section into notch overflow while the menu opens. NotchShelf asks movable popups to centre under the notch. Apps that control their own placement may open to either side. Available space, menu bar layout and display scaling can affect overflow.
-- Option-click a tile to temporarily reveal the icons if an app requires a visible menu bar anchor. This fallback is also used on displays without a notch. NotchShelf compares window IDs and bounds to detect dismissal. If no new panel appears it resets after 2.5 seconds. A two-minute limit applies to persistent windows. Opening the drawer also resets the divider.
-- Hold an icon for 0.3 seconds and drag to either side of another icon to reorder. Drag onto **Hidden** to hide it. Click **Hidden** and drag it back into the main section to restore it. Hidden closes when you reopen the drawer.
-- Order and hidden membership are stored locally by bundle identifier and item index. Multiple items from one app depend on that app exposing them in a consistent order.
-- Click the power button to the right of Refresh to quit NotchShelf and restore menu bar space.
+## Organise the drawer
 
-## Update and verify
+The **divider** controls what appears in the macOS menu bar. **Hidden** controls what appears in the drawer. You can keep an app in the menu bar and tuck its duplicate into Hidden.
 
-Quit before rebuilding. Then run `git pull --ff-only`, `./build.sh test` and `open build/NotchShelf.app`. The default signature is ad hoc. If macOS loses Accessibility access, remove the previous entry and add the rebuilt app. You can set SIGN_IDENTITY to an installed signing identity for consistent local signing.
+- **Reorder** by holding an icon for about a third of a second, then dragging it to either side of another icon.
+- **Hide** by dragging an icon down onto **Hidden**.
+- **Restore** by clicking **Hidden** and dragging the icon back into the main row.
 
-The test command checks signing, layout, ordering, storage, native filtering, menu timing and compact sizing. Run `./build.sh interaction` in a desktop session for a sample drawer test using isolated preferences. Confirm on a real menu bar that setup collapses everything left of the divider, both clicks open the expected menus, the order survives relaunch, and quitting releases all occupied space.
+Your order and hidden choices are saved locally. Hidden closes when you reopen the drawer.
+
+## How it works
+
+Notch Drawer expands an empty menu bar item to push icons on its left out of view. Quitting removes that spacer. Your own Command-drag changes stay in place, and normal macOS overflow still applies.
+
+Accessibility lets the drawer find menu bar items and ask their apps to perform actions. The app looks for menu bar artwork inside each installed app and falls back to its regular icon. It doesn’t mirror live badges or menu text.
+
+On notched screens, the drawer uses the space behind the notch to give hidden menus an onscreen position. It asks movable popups to centre under the notch. Each app controls its own menu, so placement and right-click support vary. On other screens, the icons can briefly reappear while you use a menu.
+
+**Privacy.** Notch Drawer runs locally. It monitors mouse clicks to open and dismiss the drawer and checks window IDs and bounds to detect menu dismissal. It doesn’t capture the screen, send analytics or need Screen Recording permission.
+
+## Troubleshooting
+
+- **An app is missing.** Check Hidden, confirm the app’s menu bar option is enabled and click Refresh. Apps that don’t expose a menu bar item through Accessibility may be unavailable.
+- **A menu doesn’t open.** Try Option-click. If necessary, use Arrange Menu Bar and move that icon to the right. Avoid running two menu bar managers that hide icons at the same time.
+- **A system icon disappeared.** Right-click Refresh, choose Arrange Menu Bar and Command-drag the control to the right of the divider.
+- **Access stopped working after an update.** The default build uses an ad hoc signature. Remove the previous Accessibility entry and add the rebuilt app. If you have a signing identity, you can set `SIGN_IDENTITY` before building.
+
+## Update and test
+
+Quit with the power button, then run these commands in the checkout.
+
+```sh
+git pull --ff-only
+./build.sh test
+open "build/Notch Drawer.app"
+```
+
+If you moved the app into Applications, replace that copy with the new build before opening it.
+
+The test command verifies signing, layout, menu placement, timing, icon fallback and saved ordering. Run `./build.sh interaction` in a desktop session to exercise dragging, hiding, restoring and resizing with sample icons and isolated preferences.

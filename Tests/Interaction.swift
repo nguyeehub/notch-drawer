@@ -4,7 +4,7 @@ import SwiftUI
 // Standalone smoke test. Events are delivered only to the fixture views.
 @main struct Interaction {
     @MainActor static func main() {
-        let suite = "NotchShelf-Interaction-" + UUID().uuidString
+        let suite = "Notch Drawer-Interaction-" + UUID().uuidString
         let isolated = UserDefaults(suiteName: suite)!
         defer { isolated.removePersistentDomain(forName: suite) }
         let app = NSApplication.shared
