@@ -63,6 +63,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
     }
     @objc func configure() {
         panel.orderOut(nil)
+        updateLauncher()
     }
     func openDefault() {
         guard let s = NSScreen.main else { return }

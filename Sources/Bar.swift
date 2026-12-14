@@ -9,14 +9,17 @@ extension Shelf {
             let position = "NSStatusItem Preferred Position " + key
             if prefs.object(forKey: position) == nil { prefs.set(296.0, forKey: position) }
         }
-        let icon = NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
-        icon.autosaveName = "Shelf"
-        status = icon
-        icon.button?.image = NSImage(systemSymbolName:"rectangle.topthird.inset.filled",accessibilityDescription:"NotchShelf")
-        icon.button?.toolTip = "NotchShelf • Right-click for settings and Quit"
-        icon.button?.target = self
-        icon.button?.action = #selector(iconClick)
-        icon.button?.sendAction(on: [.leftMouseUp,.rightMouseUp])
+        updateLauncher()
+        // If the old launcher directly preceded the divider, take its slot
+        // so removing the button doesn't expose the first hidden item.
+        if status == nil, !prefs.bool(forKey:"migratedLauncher") {
+            let old = prefs.double(forKey:"NSStatusItem Preferred Position Shelf")
+            let gap = prefs.double(forKey:"NSStatusItem Preferred Position Divider") - old
+            if (30...42).contains(gap) {
+                prefs.set(old,forKey:"NSStatusItem Preferred Position Divider")
+            }
+            prefs.set(true,forKey:"migratedLauncher")
+        }
         let divider = NSStatusBar.system.statusItem(withLength:14)
         divider.autosaveName = "Divider"
         self.divider = divider
@@ -31,7 +34,28 @@ extension Shelf {
                 collapseBar()
             }
         }
+        model.arrange = { [weak self] in self?.showSetup() }
         model.finishSetup = { [weak self] in self?.completeSetup() }
+    }
+
+    func updateLauncher() {
+        let needsLauncher = forceIcon || !NSScreen.screens.contains { !self.notch($0).isNull }
+        guard needsLauncher else {
+            if let status {
+                NSStatusBar.system.removeStatusItem(status)
+                self.status = nil
+            }
+            return
+        }
+        guard status == nil else { return }
+        let icon = NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
+        icon.autosaveName = "Shelf"
+        status = icon
+        icon.button?.image = NSImage(systemSymbolName:"rectangle.topthird.inset.filled",accessibilityDescription:"NotchShelf")
+        icon.button?.toolTip = "NotchShelf • Right-click for settings and Quit"
+        icon.button?.target = self
+        icon.button?.action = #selector(iconClick)
+        icon.button?.sendAction(on: [.leftMouseUp,.rightMouseUp])
     }
 
     func expandBar() {
@@ -55,12 +79,14 @@ extension Shelf {
 
     // Divider placement is independent of item discovery and Accessibility access.
     func collapseBar() {
-        guard let edge = divider?.button?.window?.frame.maxX,
-              let icon = status?.button?.window?.frame,
-              icon.midX >= edge, NSScreen.screens.contains(where: { $0.frame.intersects(icon) }) else {
-            showSetup()
-            model.message = "Move NotchShelf to the right of the divider so you can still quit."
-            return
+        if let status {
+            guard let edge = divider?.button?.window?.frame.maxX,
+                  let icon = status.button?.window?.frame,
+                  icon.midX >= edge, NSScreen.screens.contains(where: { $0.frame.intersects(icon) }) else {
+                showSetup()
+                model.message = "Move NotchShelf to the right of the divider to keep the launcher visible."
+                return
+            }
         }
         model.setup = false
         model.message = ""

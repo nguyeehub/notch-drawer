@@ -29,6 +29,7 @@ final class Model: ObservableObject {
     @Published var setup = false
     var keyboard = {}
     var refresh = {}
+    var arrange = {}
     var finishSetup = {}
     var choose: (Item, Bool) -> Void = { _,_ in }
     let targets = NSHashTable<ClickArea.Target>.weakObjects()
@@ -83,7 +84,7 @@ struct Drawer: View {
             } else {
                 if model.setup {
                     HStack {
-                        Text("⌘-drag icons to arrange them. Everything left of │ will hide. Keep NotchShelf on the right.").font(.callout)
+                        Text("⌘-drag icons to arrange them. Everything left of │ will hide. Keep any launcher on the right.").font(.callout)
                         Button("Done", action: model.finishSetup)
                     }.frame(height:52)
                 }
@@ -112,7 +113,14 @@ struct Drawer: View {
                 }.help("Switch keyboard language").accessibilityLabel("Input")
                 Button(action:model.refresh) {
                     Image(systemName:"arrow.clockwise").frame(width:24,height:24)
-                }.help("Refresh").accessibilityLabel("Refresh")
+                }.help("Refresh • Right-click to arrange the menu bar").accessibilityLabel("Refresh")
+                .contextMenu {
+                    Button("Arrange Menu Bar…", action:model.arrange)
+                    if model.setup { Button("Finish Setup", action:model.finishSetup) }
+                }
+                Button { NSApp.terminate(nil) } label: {
+                    Image(systemName:"power").frame(width:24,height:24)
+                }.help("Quit NotchShelf").accessibilityLabel("Quit NotchShelf")
             }.buttonStyle(.borderless).frame(height:26)
             if model.trusted && (model.expanded || model.closing) {
                 section(true).allowsHitTesting(model.expanded).accessibilityHidden(!model.expanded)
