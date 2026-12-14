@@ -4,6 +4,7 @@
 <key>CFBundleIdentifier</key><string>local.notchshelf.app</string>
 <key>CFBundleName</key><string>Notch Drawer</string>
 <key>CFBundleDisplayName</key><string>Notch Drawer</string>
+<key>CFBundleIconFile</key><string>NotchDrawer.icns</string>
 <key>CFBundleExecutable</key><string>NotchDrawer</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>

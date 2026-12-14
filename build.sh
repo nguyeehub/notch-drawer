@@ -17,6 +17,8 @@ else
   compile "$(uname -m)" "$binary"
 fi
 cp Info.plist "$app/Contents/"
+mkdir -p "$app/Contents/Resources"
+cp Resources/NotchDrawer.icns "$app/Contents/Resources/"
 codesign --force --sign "${SIGN_IDENTITY:--}" "$app"
 codesign --verify --strict "$app"
 if [[ ${1:-} == test ]]; then
