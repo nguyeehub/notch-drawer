@@ -43,6 +43,7 @@ extension Shelf {
 
     @objc func showSetup() {
         model.setup = true
+        endReveal()
         expandBar()
         openDefault()
     }
@@ -79,6 +80,8 @@ extension Shelf {
                 item.target = self
             }
             option("Open NotchShelf",#selector(showDrawer))
+            let input = menu.addItem(withTitle:"Keyboard Input",action:nil,keyEquivalent:"")
+            input.submenu = inputMenu()
             option("Arrange Menu Bar…",#selector(showSetup))
             if model.setup { option("Finish Setup",#selector(completeSetup)) }
             menu.addItem(.separator())
@@ -90,6 +93,30 @@ extension Shelf {
         }
         let p = NSEvent.mouseLocation
         if let screen = NSScreen.screens.first(where: { $0.frame.contains(p) }) { toggle(screen, x: p.x) }
+    }
+
+    func inputMenu() -> NSMenu {
+        let menu = NSMenu(title:"Keyboard Input")
+        for source in KeyboardSource.enabled() {
+            let item = menu.addItem(withTitle:source.name,action:#selector(changeInput(_:)),keyEquivalent:"")
+            item.target = self
+            item.representedObject = source.id
+            item.state = source.selected ? .on : .off
+        }
+        if menu.items.isEmpty { menu.addItem(withTitle:"No keyboard inputs available",action:nil,keyEquivalent:"") }
+        return menu
+    }
+
+    @objc func changeInput(_ sender:NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        panel.orderOut(nil)
+        DispatchQueue.main.async {
+            guard KeyboardSource.enabled().first(where: { $0.id == id })?.select() == true else {
+                self.openDefault()
+                self.model.message = "Couldn’t switch keyboard input."
+                return
+            }
+        }
     }
 
     @objc func showDrawer() { openDefault() }

@@ -22,6 +22,7 @@ final class Model: ObservableObject {
     @Published var dragging: String?
     @Published var destination: Destination?
     @Published var setup = false
+    var keyboard = {}
     var refresh = {}
     var finishSetup = {}
     var choose: (Item, Bool) -> Void = { _,_ in }
@@ -58,6 +59,9 @@ struct Drawer: View {
                 Text("NotchShelf").font(.headline)
                 Spacer()
                 if model.scanning { ProgressView().controlSize(.small) }
+                Button(action: model.keyboard) {
+                    Label("Input", systemImage: "keyboard").labelStyle(.titleAndIcon)
+                }.help("Switch keyboard language")
                 Button(action: model.refresh) { Image(systemName: "arrow.clockwise") }.help("Refresh")
             }.buttonStyle(.borderless)
             if !model.trusted {

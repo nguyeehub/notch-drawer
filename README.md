@@ -25,7 +25,9 @@ NotchShelf expands an empty status item to push the icons on its left offscreen.
 ## Everyday controls
 
 - Click the notch or NotchShelf icon to open the drawer. Escape or an outside click closes it.
+- Click **Input** in the drawer or right-click the NotchShelf icon and choose **Keyboard Input** to switch between enabled keyboard languages. This works even when the original Input menu is hidden and does not require Accessibility.
 - Click, right-click or Control-click an app for its own action. Apps that omit Accessibility support may be missing or ignore offscreen clicks. The drawer shows app icons, excluding Apple system items.
+- When you open a hidden app, icons temporarily return to give its menu an onscreen anchor. NotchShelf watches window IDs and bounds for dismissal and hides the icons again. If no new window is detected the bar collapses after 2.5 seconds. A two-minute limit protects against persistent windows. Opening the drawer also ends the reveal.
 - Hold an icon for 0.3 seconds and drag to either side of another icon to reorder. Drag onto **Hidden** to hide it. Click **Hidden** and drag it back into the main section to restore it. Hidden closes when you reopen the drawer.
 - Order and hidden membership are stored locally by bundle identifier and item index. Multiple items from one app depend on that app exposing them in a consistent order.
 - Right-click the menu bar icon and choose **Quit NotchShelf** to restore menu bar space. Quit is only in that menu.
@@ -34,4 +36,4 @@ NotchShelf expands an empty status item to push the icons on its left offscreen.
 
 Quit before rebuilding. Then run `git pull --ff-only`, `./build.sh test` and `open build/NotchShelf.app`. The default signature is ad hoc. If macOS loses Accessibility access, remove the previous entry and add the rebuilt app. You can set SIGN_IDENTITY to an installed signing identity for consistent local signing.
 
-The test command checks signing, layout, ordering, storage and native filtering. Run `./build.sh interaction` in a desktop session for a sample drawer test using isolated preferences. Confirm on a real menu bar that setup collapses only the apps, both clicks open the expected menus, the order survives relaunch, and quitting releases all occupied space.
+The test command checks signing, layout, ordering, storage, native filtering and menu timing. Run `./build.sh interaction` in a desktop session for a sample drawer test using isolated preferences. Confirm on a real menu bar that setup collapses everything left of the divider, both clicks open the expected menus, the order survives relaunch, and quitting releases all occupied space.

@@ -10,6 +10,8 @@ final class Shelf: NSObject, NSApplicationDelegate {
     let panel = Panel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     var status: NSStatusItem?
     var divider: NSStatusItem?
+    var activationID = UUID()
+    var revealing = false
     var monitors = [Any]()
     let worker = DispatchQueue(label: "local.notchshelf.discovery", qos: .userInitiated)
     var forceIcon = CommandLine.arguments.contains("--icon")
@@ -46,17 +48,10 @@ final class Shelf: NSObject, NSApplicationDelegate {
             if model.trusted != AXIsProcessTrusted() { openDefault() }
             else { reload() }
         }
-        model.choose = { [weak self] item, right in
+        model.choose = { [weak self] item, right in self?.activate(item, right:right) }
+        model.keyboard = { [weak self] in
             guard let self else { return }
-            panel.orderOut(nil)
-            worker.async {
-                if !item.activate(right: right) {
-                    DispatchQueue.main.async {
-                        self.model.message = "Item unavailable. Refresh and try again."
-                        self.panel.makeKeyAndOrderFront(nil)
-                    }
-                }
-            }
+            inputMenu().popUp(positioning:nil, at:NSEvent.mouseLocation, in:nil)
         }
         installBar()
         NotificationCenter.default.addObserver(self, selector: #selector(configure), name: NSApplication.didChangeScreenParametersNotification, object: nil)
@@ -97,6 +92,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
     }
     func toggle(_ s: NSScreen, x: CGFloat) {
         if panel.isVisible { panel.orderOut(nil); return }
+        endReveal()
         model.expanded = false
         reload()
         present(s,x:x)
