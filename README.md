@@ -4,6 +4,16 @@ Click your Mac’s notch to open a compact drawer of menu bar apps. Click an ico
 
 **[Download Notch Drawer for Mac](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.1/Notch-Drawer-0.1.1-universal.dmg)** · macOS 14+ · Apple silicon and Intel · [Release notes](https://github.com/nguyeehub/notch-drawer/releases/latest)
 
+## The problem
+
+My menu bar filled up so quickly that some app icons disappeared behind the notch. Here’s what it looked like before Notch Drawer.
+
+![Before Notch Drawer, app icons crowd the menu bar alongside the input language, battery, Wi-Fi and clock](docs/menu-bar-before.png)
+
+## With Notch Drawer
+
+Choose which icons stay in the menu bar and open the rest from the notch.
+
 ![Opening Notch Drawer and expanding the Hidden row](docs/open-drawer.gif)
 
 On a notched Mac, the drawer takes up no permanent menu bar space. If no notched display is connected, a menu bar button opens the same drawer.
