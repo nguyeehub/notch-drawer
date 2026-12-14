@@ -16,7 +16,9 @@ func frame(_ item: AXUIElement) -> CGRect? {
     return CGRect(origin: pt, size: size)
 }
 
-struct Item {
+struct Item: Identifiable {
+    let id: String
+    let native: Bool
     let pid: pid_t
     let element: AXUIElement
     let rect: CGRect
@@ -50,7 +52,7 @@ struct Item {
     }
 }
 
-func discover(_ apps: [(pid_t, String)], bars: [CGRect]) -> [Item] {
+func discover(_ apps: [(pid_t, String, String, Bool)], bars: [CGRect]) -> [Item] {
     let info = CGWindowListCopyWindowInfo(.optionAll, 0) as? [[String:Any]] ?? []
     let windows = info.compactMap { w -> BarWindow? in
         guard w["kCGWindowLayer"] as? Int == 25,
@@ -59,7 +61,8 @@ func discover(_ apps: [(pid_t, String)], bars: [CGRect]) -> [Item] {
         return BarWindow(rect: rect, visible: w["kCGWindowIsOnscreen"] as? Bool ?? false)
     }
     var result = [Item]()
-    for (pid, name) in apps {
+    var counts = [String:Int]()
+    for (pid, name, bundle, native) in apps {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.12)
         guard let extras = attribute(app, "AXExtrasMenuBar"), CFGetTypeID(extras) == AXUIElementGetTypeID(),
@@ -70,7 +73,9 @@ func discover(_ apps: [(pid_t, String)], bars: [CGRect]) -> [Item] {
                   rect.height > 0, rect.height <= 60 else { continue }
             let detail = ["AXDescription","AXTitle","AXHelp"].compactMap { attribute(child, $0) as? String }
                 .first { !$0.isEmpty } ?? name
-            result.append(Item(pid: pid, element: child, rect: rect, name: name, detail: detail,
+            let index = counts[bundle, default: 0]
+            counts[bundle] = index + 1
+            result.append(Item(id: "\(bundle)#\(index)", native: native, pid: pid, element: child, rect: rect, name: name, detail: detail,
                                hidden: Layout.hidden(rect, windows: windows, bars: bars)))
         }
     }

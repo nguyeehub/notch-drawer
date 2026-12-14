@@ -9,6 +9,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
     let model = Model()
     let panel = Panel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     var status: NSStatusItem?
+    var divider: NSStatusItem?
     var monitors = [Any]()
     let worker = DispatchQueue(label: "local.notchshelf.discovery", qos: .userInitiated)
     var forceIcon = CommandLine.arguments.contains("--icon")
@@ -40,7 +41,11 @@ final class Shelf: NSObject, NSApplicationDelegate {
             view.addSubview(host)
             panel.contentView = view
         }
-        model.refresh = { [weak self] in self?.reload() }
+        model.refresh = { [weak self] in
+            guard let self else { return }
+            if model.trusted != AXIsProcessTrusted() { openDefault() }
+            else { reload() }
+        }
         model.choose = { [weak self] item, right in
             guard let self else { return }
             panel.orderOut(nil)
@@ -53,7 +58,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
                 }
             }
         }
-        configure()
+        installBar()
         NotificationCenter.default.addObserver(self, selector: #selector(configure), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         if let global = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown,.rightMouseDown,.otherMouseDown], handler: { [weak self] e in
             guard let self else { return }
@@ -65,6 +70,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
         if let local = NSEvent.addLocalMonitorForEvents(matching: [.keyDown,.leftMouseDown,.rightMouseDown], handler: { [weak self] event in
             guard let self else { return event }
             if event.type == .keyDown && event.keyCode == 53 {
+                for target in model.targets.allObjects { target.reset() }
                 panel.orderOut(nil)
                 return nil
             }
@@ -79,24 +85,12 @@ final class Shelf: NSObject, NSApplicationDelegate {
     }
     @objc func configure() {
         panel.orderOut(nil)
-        if forceIcon || NSScreen.screens.contains(where: { self.notch($0).isNull }) {
-            guard status == nil else { return }
-            status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-            let button = status?.button
-            button?.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: "NotchShelf")
-            button?.target = self
-            button?.action = #selector(iconClick)
-            button?.toolTip = "NotchShelf"
-        } else if let old = status { NSStatusBar.system.removeStatusItem(old); status = nil }
-    }
-    @objc func iconClick() {
-        let p = NSEvent.mouseLocation
-        if let screen = NSScreen.screens.first(where: { $0.frame.contains(p) }) { toggle(screen, x: p.x) }
+        if !AXIsProcessTrusted() { expandBar() }
     }
     func openDefault() {
         guard let s = NSScreen.main else { return }
         panel.orderOut(nil)
-        toggle(s, x: status?.button?.window?.frame.midX ?? s.frame.midX)
+        toggle(s, x: notch(s).isNull ? (status?.button?.window?.frame.midX ?? s.frame.midX) : s.frame.midX)
     }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         openDefault()
@@ -104,9 +98,13 @@ final class Shelf: NSObject, NSApplicationDelegate {
     }
     func toggle(_ s: NSScreen, x: CGFloat) {
         if panel.isVisible { panel.orderOut(nil); return }
+        model.expanded = false
         reload()
+        present(s,x:x)
+    }
+    func present(_ s:NSScreen, x:CGFloat) {
         let top = s.frame.maxY - max(s.safeAreaInsets.top, NSStatusBar.system.thickness)
-        let target = Layout.panel(anchor: CGPoint(x:x,y:top), width: 462, height: model.trusted ? 286 : 168, screen: s.frame)
+        let target = Layout.panel(anchor: CGPoint(x:x,y:top), width: 462, height: model.trusted ? (model.setup ? 400 : 328) : 168, screen: s.frame)
         let animate = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         panel.setFrame(target.offsetBy(dx:0, dy:animate ? 15 : 0), display: true)
         panel.alphaValue = animate ? 0 : 1
@@ -123,11 +121,16 @@ final class Shelf: NSObject, NSApplicationDelegate {
     func reload() {
         model.message = ""
         model.trusted = AXIsProcessTrusted()
-        guard model.trusted, !model.scanning else { return }
+        guard model.trusted else { expandBar(); return }
+        guard !model.scanning else { return }
         model.scanning = true
         let apps = NSWorkspace.shared.runningApplications.filter {
             $0.processIdentifier != getpid() && $0.activationPolicy != .prohibited
-        }.map { ($0.processIdentifier, $0.localizedName ?? "Menu") }
+        }.map { app in
+            (app.processIdentifier, app.localizedName ?? "Menu",
+             app.bundleIdentifier ?? app.bundleURL?.path ?? app.localizedName ?? String(app.processIdentifier),
+             ShelfOrder.isSystem(app.bundleIdentifier,path:app.bundleURL?.path))
+        }
         let height = NSScreen.screens.first?.frame.maxY ?? 0
         let bars = NSScreen.screens.map { s in
             let start = s.auxiliaryTopRightArea?.minX ?? s.frame.minX
@@ -136,7 +139,8 @@ final class Shelf: NSObject, NSApplicationDelegate {
         worker.async {
             let found = discover(apps, bars: bars)
             DispatchQueue.main.async {
-                self.model.items = found
+                self.model.update(found)
+                self.checkBar(found)
                 self.model.scanning = false
             }
         }

@@ -15,3 +15,25 @@ for x in [-1440, -720, -5] {
     precondition(display.contains(frame) && frame.maxY == 871)
 }
 print("7 layout and overflow checks passed")
+
+var order = ShelfOrder()
+order.include(["A","B","C","A"])
+precondition(order.main == ["A","B","C"])
+order.move("C", toHidden: false, target: "A", after: false)
+precondition(order.main == ["C","A","B"])
+order.move("C", toHidden: true, target: nil, after: false)
+order.move("B", toHidden: true, target: "C", after: false)
+precondition(order.hidden == ["B","C"] && order.main == ["A"])
+let suite = "test-" + UUID().uuidString
+let store = UserDefaults(suiteName: suite)!
+order.save(store)
+precondition(ShelfOrder.load(store) == order)
+store.removePersistentDomain(forName: suite)
+order.include(["B","D","C"])
+precondition(order.main == ["A","D"] && order.hidden == ["B","C"])
+order.move("B", toHidden: false, target: "A", after: true)
+precondition(order.main == ["A","B","D"] && order.hidden == ["C"])
+precondition(ShelfOrder.isSystem("com.apple.controlcenter",path:nil))
+precondition(ShelfOrder.isSystem(nil,path:"/System/Library/CoreServices/Input.app"))
+precondition(!ShelfOrder.isSystem("com.example.app",path:"/Applications/Example.app"))
+print("9 ordering, persistence and native filtering checks passed")

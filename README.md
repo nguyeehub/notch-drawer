@@ -1,40 +1,37 @@
 # NotchShelf
 
-A local macOS utility for opening menu bar extras from a single glass drawer. Built with Swift, AppKit and SwiftUI. No package dependencies, analytics, network calls, screen captures or background polling.
+A lightweight local menu bar drawer for macOS 14 and later. Built in Swift with AppKit and SwiftUI, tested on macOS 26. No package dependencies, analytics, network access or screen capture.
 
-## Build and run
+## Build and use
 
-Use macOS 14 or newer with recent Xcode Command Line Tools (tested compiler 6.1.2). From the repository directory run
+Install Xcode Command Line Tools. From a checkout run
 
 ```sh
 ./build.sh test
 open build/NotchShelf.app
 ```
 
-Choose **Allow Accessibility** and enable NotchShelf in System Settings → Privacy & Security → Accessibility. This is a powerful system permission. The app uses it to enumerate menu extras and request actions from their owners. It listens for mouse clicks to toggle or dismiss the panel. Revoke access in the same settings pane.
+Enable NotchShelf under **System Settings → Privacy & Security → Accessibility**. This powerful permission allows the app to find menu bar extras and request actions from their owners. The app monitors mouse clicks for notch activation and dismissal. You can revoke access in the same settings pane.
 
-Click the camera housing region to toggle the drawer. A display without a notch gets a menu bar button. Reopening the app also shows the drawer. To try the button on a notched Mac, quit using the power button and run
+## One-time setup
 
-```sh
-open build/NotchShelf.app --args --icon
-```
+1. Locate the thin divider beside NotchShelf in your menu bar.
+2. Hold Command and drag third-party icons to its left. Keep NotchShelf and macOS controls such as Input, Battery and Wi-Fi on the right. You can also move the divider itself.
+3. Open the notch or click NotchShelf, then choose **Done**. If any detected items are on the wrong side, move the items listed and try again.
+4. Right-click the NotchShelf menu bar icon and choose **Arrange Menu Bar** to change the split later.
 
-Every open refreshes the list. A dot marks items estimated to be offscreen. Hover for details. Click for the primary action, right-click or Control-click for the menu action. Escape and clicking elsewhere dismiss the drawer.
+NotchShelf expands an empty status item to push the icons on its left offscreen. Quitting removes it, restoring the available menu bar space. Command-drag changes you make during setup remain part of your normal macOS order. Original overflow and other menu bar managers can still hide items. Avoid running two collapsing dividers at the same time.
 
-## Updating
+## Everyday controls
 
-Quit first, then run `git pull --ff-only`, `./build.sh test` and `open build/NotchShelf.app`. The default signature is ad hoc. macOS may require removing and re-adding the app in Accessibility after a rebuild. To use your own signing identity, set the SIGN_IDENTITY environment variable before building. Build products are ignored by Git.
+- Click the notch or NotchShelf icon to open the drawer. Escape or an outside click closes it.
+- Click, right-click or Control-click an app for its own action. Apps that omit Accessibility support may be missing or ignore offscreen clicks. The drawer shows app icons, excluding Apple system items.
+- Hold an icon for 0.3 seconds and drag to either side of another icon to reorder. Drag onto **Hidden** to hide it. Click **Hidden** and drag it back into the main section to restore it. Hidden closes when you reopen the drawer.
+- Order and hidden membership are stored locally by bundle identifier and item index. Multiple items from one app depend on that app exposing them in a consistent order.
+- Right-click the menu bar icon and choose **Quit NotchShelf** to restore menu bar space. Quit is only in that menu.
 
-## Compatibility and testing
+## Update and verify
 
-The app queries AXExtrasMenuBar and uses app icons or system symbols as proxies. It cannot list items an app removes entirely or omits from Accessibility. Visibility is estimated using screen geometry and status window metadata. The app does not move icons. Some apps may ignore offscreen clicks or expose the same action for both buttons. Native menus control their own placement. A sent event alone cannot confirm that a menu opened.
+Quit before rebuilding. Then run `git pull --ff-only`, `./build.sh test` and `open build/NotchShelf.app`. The default signature is ad hoc. If macOS loses Accessibility access, remove the previous entry and add the rebuilt app. You can set SIGN_IDENTITY to an installed signing identity for consistent local signing.
 
-Run `./build.sh test` for geometry checks and signature verification. For a live pass, check each item below with both buttons, including while the item is hidden. Compare with the actual menu bar icon. Confirm the native UI stays open, can be navigated, and dismisses without moving icons or changing settings.
-
-| Target | Primary click | Secondary click |
-| --- | --- | --- |
-| CleanShot X | Check capture menu | Compare contextual menu |
-| Maccy | Check clipboard picker without pasting | Compare contextual menu |
-| Granola | Compare app panel or menu | Compare contextual menu |
-
-Also check repeated notch toggles, Escape, outside click, icon mode, a non-notched display, Reduce Motion, and the permission-denied state. Confirm a fresh checkout builds without dependency downloads.
+The test command checks signing, layout, ordering, storage and native filtering. Run `./build.sh interaction` in a desktop session for a sample drawer test using isolated preferences. Confirm on a real menu bar that setup collapses only the apps, both clicks open the expected menus, the order survives relaunch, and quitting releases all occupied space.
