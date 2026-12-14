@@ -20,28 +20,45 @@ final class Shelf: NSObject, NSApplicationDelegate {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        panel.hasShadow = true
+        panel.hasShadow = false
         panel.hidesOnDeactivate = false
         let host = NSHostingView(rootView: Drawer(model: model))
         host.sizingOptions = []
         host.autoresizingMask = [.width, .height]
+        let shell = NSView(frame:NSRect(origin:.zero,size:model.layout.size))
+        shell.wantsLayer = true
+        shell.layer?.backgroundColor = NSColor.clear.cgColor
+        shell.layer?.cornerRadius = 21
+        shell.layer?.cornerCurve = .continuous
+        shell.layer?.masksToBounds = true
+        panel.contentView = shell
+        host.frame = shell.bounds
         if let glass = NSClassFromString("NSGlassEffectView") as? NSView.Type,
            glass.instancesRespond(to: NSSelectorFromString("setContentView:")) {
-            let view = glass.init(frame: .zero)
+            let view = glass.init(frame: shell.bounds)
             if view.responds(to: NSSelectorFromString("setCornerRadius:")) {
-                view.setValue(24.0, forKey: "cornerRadius")
+                view.setValue(21.0, forKey: "cornerRadius")
             }
             view.setValue(host, forKey: "contentView")
-            panel.contentView = view
+            view.autoresizingMask = [.width,.height]
+            shell.addSubview(view)
         } else {
-            let view = NSVisualEffectView()
+            let view = NSVisualEffectView(frame:shell.bounds)
             view.material = .popover
             view.state = .active
             view.wantsLayer = true
-            view.layer?.cornerRadius = 23
+            view.layer?.cornerRadius = 21
             view.layer?.masksToBounds = true
             view.addSubview(host)
-            panel.contentView = view
+            view.autoresizingMask = [.width,.height]
+            shell.addSubview(view)
+        }
+        model.resize = { [weak self] size in
+            guard let self, panel.isVisible, let screen = panel.screen else { return }
+            let old = panel.frame
+            let frame = Layout.panel(anchor: CGPoint(x:old.midX,y:old.maxY+5),
+                                     width:size.width,height:size.height,screen:screen.frame)
+            panel.setFrame(frame,display:true)
         }
         model.refresh = { [weak self] in
             guard let self else { return }
@@ -99,16 +116,15 @@ final class Shelf: NSObject, NSApplicationDelegate {
     }
     func present(_ s:NSScreen, x:CGFloat) {
         let top = s.frame.maxY - max(s.safeAreaInsets.top, NSStatusBar.system.thickness)
-        let target = Layout.panel(anchor: CGPoint(x:x,y:top), width: 462, height: model.trusted ? (model.setup ? 400 : 328) : 168, screen: s.frame)
+        let target = Layout.panel(anchor: CGPoint(x:x,y:top), width:model.layout.size.width, height:model.layout.size.height, screen: s.frame)
         let animate = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        panel.setFrame(target.offsetBy(dx:0, dy:animate ? 15 : 0), display: true)
+        panel.setFrame(target, display: true)
         panel.alphaValue = animate ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
         if animate {
             NSAnimationContext.runAnimationGroup { context in
                 context.duration = 0.18
                 context.timingFunction = CAMediaTimingFunction(name:.easeOut)
-                panel.animator().setFrame(target, display:true)
                 panel.animator().alphaValue = 1
             }
         }

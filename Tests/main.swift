@@ -56,3 +56,15 @@ precondition(Layout.centeredOrigin(CGRect(x:0,y:28,width:402,height:601),screen:
 precondition(Layout.centeredOrigin(CGRect(x:100,y:200,width:400,height:400),screen:mainDisplay,barHeight:32) == nil)
 precondition(Layout.centeredOrigin(CGRect(x:0,y:0,width:1512,height:982),screen:mainDisplay,barHeight:32) == nil)
 print("4 notch placement checks passed")
+
+func compact(_ n:Int,_ hidden:Int = 4,_ expanded:Bool = false) -> DrawerSize {
+    DrawerSize(primary:n,hidden:hidden,expanded:expanded,setup:false,trusted:true,message:false)
+}
+precondition(compact(7).size == CGSize(width:332,height:95))
+precondition(compact(7,12).size == compact(7).size)
+precondition(compact(7,4,true).size.height == 138)
+precondition(compact(10).size.height == 95)
+precondition(compact(11).size.height == 133)
+precondition(compact(50).size.height == compact(40).size.height)
+precondition(compact(0,7,true).size.height == 138)
+print("7 compact sizing checks passed")

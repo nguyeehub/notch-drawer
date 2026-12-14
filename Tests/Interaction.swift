@@ -9,7 +9,7 @@ import SwiftUI
         defer { isolated.removePersistentDomain(forName: suite) }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        let panel = NSPanel(contentRect:CGRect(x:30,y:50,width:462,height:328),styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
+        let panel = NSPanel(contentRect:CGRect(x:30,y:50,width:332,height:95),styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
         let model = Model(defaults: isolated)
         model.order = ShelfOrder()
         model.trusted = true
@@ -20,6 +20,7 @@ import SwiftUI
         let host = NSHostingView(rootView:Drawer(model:model))
         host.sizingOptions = []
         panel.contentView = host
+        model.resize = { size in panel.setContentSize(size) }
         panel.orderFrontRegardless()
         func wait(_ duration:Double) { CFRunLoopRunInMode(.defaultMode, duration, false) }
         func target(_ id:String?) -> ClickArea.Target {
@@ -50,6 +51,7 @@ import SwiftUI
         header.mouseUp(with:event(.leftMouseUp,header))
         wait(0.15)
         precondition(model.expanded)
+        precondition(panel.frame.height == 138)
         drag("Two","Three")
         precondition(model.order.main == ["Two","Three","One"] && model.order.hidden.isEmpty)
         precondition(ShelfOrder.load(isolated) == model.order)

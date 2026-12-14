@@ -33,3 +33,26 @@ extension Layout {
         return CGPoint(x:(screen.midX - rect.width/2).rounded(), y:screen.minY + barHeight + 3)
     }
 }
+
+struct DrawerSize {
+    let primary: Int
+    let hidden: Int
+    let expanded: Bool
+    let setup: Bool
+    let trusted: Bool
+    let message: Bool
+
+    var columns: Int { min(10, max(7, primary, expanded ? hidden : 0)) }
+    func rows(_ count:Int) -> Int { max(1, (count + columns - 1) / columns) }
+    func grid(_ count:Int) -> CGFloat { CGFloat(min(4,rows(count)) * 38) }
+    var size: CGSize {
+        var height:CGFloat = 20 + 26
+        if trusted {
+            height += grid(primary) + 11
+            if expanded { height += grid(hidden) + 5 }
+            if setup { height += 57 }
+        } else { height += 85 }
+        if message { height += 49 }
+        return CGSize(width:columns * 44 + 24, height:Int(height))
+    }
+}

@@ -48,70 +48,84 @@ final class Model: ObservableObject {
         dragging = nil
         destination = nil
     }
+    var layout: DrawerSize {
+        DrawerSize(primary: section(false).count, hidden: section(true).count,
+                   expanded:expanded, setup:setup, trusted:trusted, message:!message.isEmpty)
+    }
+    var resize: (CGSize) -> Void = { _ in }
 }
 
 struct Drawer: View {
     @ObservedObject var model: Model
     var body: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                Image(systemName: "rectangle.topthird.inset.filled")
-                Text("NotchShelf").font(.headline)
-                Spacer()
-                if model.scanning { ProgressView().controlSize(.small) }
-                Button(action: model.keyboard) {
-                    Label("Input", systemImage: "keyboard").labelStyle(.titleAndIcon)
-                }.help("Switch keyboard language")
-                Button(action: model.refresh) { Image(systemName: "arrow.clockwise") }.help("Refresh")
-            }.buttonStyle(.borderless)
+        VStack(spacing: 5) {
             if !model.trusted {
-                Text("Allow Accessibility to find and open other apps’ menus. Then click Refresh.").multilineTextAlignment(.center)
-                Button("Allow Accessibility…") {
-                    _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-                    if let url = URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-                        NSWorkspace.shared.open(url)
+                VStack(spacing:8) {
+                    Text("Allow Accessibility to open other apps’ menus, then click Refresh.").multilineTextAlignment(.center)
+                    Button("Allow Accessibility…") {
+                        _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+                        if let url = URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                            NSWorkspace.shared.open(url)
+                        }
                     }
-                }
+                }.frame(height:80)
             } else {
                 if model.setup {
                     HStack {
-                        Text("⌘-drag icons to arrange them. Everything left of │ will hide. Keep NotchShelf on the right.").font(.callout).fixedSize(horizontal:false, vertical:true)
+                        Text("⌘-drag icons to arrange them. Everything left of │ will hide. Keep NotchShelf on the right.").font(.callout)
                         Button("Done", action: model.finishSetup)
-                    }
+                    }.frame(height:52)
                 }
                 section(false)
-                Divider()
-                HStack {
-                    Image(systemName: model.expanded ? "chevron.down" : "chevron.right").font(.caption.bold())
-                    Text("Hidden").fontWeight(.medium)
-                    Text(String(model.section(true).count)).foregroundStyle(.secondary)
-                    Spacer()
-                    Text(model.dragging == nil ? "Hold and drag to organise" : "Drop here to hide").font(.caption).foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 9).frame(height: 32)
-                .background(Color.accentColor.opacity(model.destination?.hidden == true ? 0.18 : 0.05), in: RoundedRectangle(cornerRadius: 10))
-                .overlay(ClickArea(model: model, item:nil, hidden:true))
-                .accessibilityElement(children: .combine)
-                .accessibilityAction { model.expanded.toggle() }
-                if model.expanded { section(true) }
+                Rectangle().fill(.primary.opacity(0.13)).frame(height:1).padding(.horizontal,5)
             }
-            if !model.message.isEmpty { Text(model.message).font(.callout).fixedSize(horizontal:false, vertical:true) }
-        }.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity)
+            HStack(spacing:12) {
+                if model.trusted {
+                    HStack(spacing:6) {
+                        Image(systemName: model.expanded ? "chevron.down" : "chevron.right").font(.caption.bold())
+                        Text(model.dragging == nil ? "Hidden" : "Drop to hide").fontWeight(.medium)
+                        Text(String(model.section(true).count)).foregroundStyle(.secondary)
+                        Spacer(minLength:0)
+                    }.padding(.horizontal,6).frame(height:26)
+                    .background(Color.accentColor.opacity(model.destination?.hidden == true ? 0.2 : 0),in:RoundedRectangle(cornerRadius:8))
+                    .overlay(ClickArea(model:model,item:nil,hidden:true))
+                    .help("Hold an icon and drag it here to hide it")
+                    .accessibilityElement(children:.combine)
+                    .accessibilityAction { model.expanded.toggle() }
+                } else { Text("NotchShelf").font(.headline); Spacer() }
+                if model.scanning { ProgressView().controlSize(.mini) }
+                Button(action:model.keyboard) {
+                    Image(systemName:"keyboard").font(.system(size:15)).frame(width:26,height:24)
+                }.help("Switch keyboard language").accessibilityLabel("Input")
+                Button(action:model.refresh) {
+                    Image(systemName:"arrow.clockwise").frame(width:24,height:24)
+                }.help("Refresh").accessibilityLabel("Refresh")
+            }.buttonStyle(.borderless).frame(height:26)
+            if model.trusted && model.expanded { section(true) }
+            if !model.message.isEmpty { Text(model.message).font(.callout).frame(height:44) }
+        }
+        .padding(.horizontal,12).padding(.vertical,10)
+        .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.top)
+        .onChange(of:model.layout.size) { _, size in model.resize(size) }
     }
 
     @ViewBuilder func section(_ hidden: Bool) -> some View {
         let list = model.section(hidden)
+        let layout = model.layout
         if list.isEmpty {
             Text(hidden ? "Drag an app here to hide it" : (model.scanning ? "Finding apps…" : "Drop apps here to show them"))
-                .foregroundStyle(.secondary).frame(maxWidth:.infinity, maxHeight:.infinity)
-                .background(Color.accentColor.opacity(model.destination?.hidden == hidden ? 0.15 : 0.03), in: RoundedRectangle(cornerRadius:12))
+                .foregroundStyle(.secondary).frame(maxWidth:.infinity).frame(height:38)
+                .background(Color.accentColor.opacity(model.destination?.hidden == hidden ? 0.15 : 0.035), in: RoundedRectangle(cornerRadius:10))
                 .overlay(ClickArea(model:model, item:nil, hidden:hidden))
         } else {
-            ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 63), spacing: 4)], spacing: 5) {
-                    ForEach(list) { item in Tile(model:model, item:item, hidden:hidden) }
-                }
-            }.frame(maxHeight:.infinity)
+            let grid = LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:0),count:layout.columns),spacing:0) {
+                ForEach(list) { item in Tile(model:model,item:item,hidden:hidden) }
+            }
+            if layout.rows(list.count) > 4 {
+                ScrollView { grid }.frame(height:layout.grid(list.count))
+            } else {
+                grid.frame(height:layout.grid(list.count))
+            }
         }
     }
 }
@@ -122,17 +136,13 @@ struct Tile: View {
     let hidden: Bool
     @State private var hovering = false
     var body: some View {
-        VStack(spacing: 4) {
-            if let icon = NSRunningApplication(processIdentifier: item.pid)?.icon {
-                Image(nsImage: icon).resizable().frame(width: 30,height: 30)
-            } else { Image(systemName: "menubar.rectangle").frame(height: 30) }
-            Text(item.name).font(.system(size: 11)).lineLimit(1).truncationMode(.tail)
-        }
-        .frame(maxWidth: .infinity, minHeight: 62)
-        .background(.primary.opacity(hovering ? 0.11 : 0.035), in: RoundedRectangle(cornerRadius: 12))
+        Image(nsImage:Glyphs.image(item)).renderingMode(.template)
+        .resizable().scaledToFit().frame(width:22,height:20)
+        .frame(maxWidth:.infinity).frame(height:38)
+        .background(.primary.opacity(hovering ? 0.11 : 0), in: RoundedRectangle(cornerRadius:10))
         .opacity(model.dragging == item.id ? 0.4 : 1)
         .overlay(alignment: model.destination?.after == true ? .trailing : .leading) {
-            if model.destination?.id == item.id { Capsule().fill(Color.accentColor).frame(width: 3, height: 44) }
+            if model.destination?.id == item.id { Capsule().fill(Color.accentColor).frame(width: 3, height: 26) }
         }
         .overlay(ClickArea(model:model, item:item, hidden:hidden))
         .onHover { hovering = $0 }
@@ -167,9 +177,9 @@ struct ClickArea: NSViewRepresentable {
             let timer = Timer(timeInterval:0.3, repeats:false) { [weak self] _ in
                 guard let self, let window, window.isVisible, let model, pressed?.id == selected.id else { return }
                 model.dragging = selected.id
-                let image = NSRunningApplication(processIdentifier:selected.pid)?.icon ?? NSImage()
+                let image = Glyphs.image(selected)
                 let view = NSImageView(image:image)
-                view.frame.size = NSSize(width:40,height:40)
+                view.frame.size = NSSize(width:24,height:24)
                 view.imageScaling = .scaleProportionallyUpOrDown
                 window.contentView?.addSubview(view)
                 ghost = view
@@ -182,7 +192,7 @@ struct ClickArea: NSViewRepresentable {
         func track(_ point: CGPoint) {
             guard let model, let window, let root = window.contentView, let ghost else { return }
             let p = root.convert(point, from:nil)
-            ghost.setFrameOrigin(CGPoint(x:p.x-20,y:p.y-20))
+            ghost.setFrameOrigin(CGPoint(x:p.x-12,y:p.y-12))
             model.destination = nil
             guard root.bounds.contains(p) else { return }
             var best: CGFloat = .infinity
