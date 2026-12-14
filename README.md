@@ -14,7 +14,7 @@ My menu bar filled up so quickly that some app icons disappeared behind the notc
 
 Choose which icons stay in the menu bar and open the rest from the notch.
 
-![Opening Notch Drawer and expanding the Hidden row](docs/open-drawer.gif)
+![Launching Notch Drawer clears app icons from the menu bar and opens the drawer below the notch, then Hidden expands](docs/open-drawer.gif)
 
 On a notched Mac, the drawer takes up no permanent menu bar space. If no notched display is connected, a menu bar button opens the same drawer.
 
