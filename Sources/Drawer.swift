@@ -19,6 +19,11 @@ final class Model: ObservableObject {
     @Published var scanning = false
     @Published var trusted = false
     @Published var expanded = false
+    @Published var closing = false
+    func toggleHidden() {
+        closing = expanded
+        expanded.toggle()
+    }
     @Published var dragging: String?
     @Published var destination: Destination?
     @Published var setup = false
@@ -58,6 +63,12 @@ final class Model: ObservableObject {
 struct Drawer: View {
     @ObservedObject var model: Model
     var body: some View {
+        GeometryReader { geometry in
+            stack.frame(width:geometry.size.width, alignment:.topLeading)
+        }
+    }
+
+    private var stack: some View {
         VStack(spacing: 5) {
             if !model.trusted {
                 VStack(spacing:8) {
@@ -82,7 +93,9 @@ struct Drawer: View {
             HStack(spacing:12) {
                 if model.trusted {
                     HStack(spacing:6) {
-                        Image(systemName: model.expanded ? "chevron.down" : "chevron.right").font(.caption.bold())
+                        Image(systemName:"chevron.right").font(.caption.bold())
+                            .frame(width:12,height:12)
+                            .rotationEffect(.degrees(model.expanded ? 90 : 0))
                         Text(model.dragging == nil ? "Hidden" : "Drop to hide").fontWeight(.medium)
                         Text(String(model.section(true).count)).foregroundStyle(.secondary)
                         Spacer(minLength:0)
@@ -91,7 +104,7 @@ struct Drawer: View {
                     .overlay(ClickArea(model:model,item:nil,hidden:true))
                     .help("Hold an icon and drag it here to hide it")
                     .accessibilityElement(children:.combine)
-                    .accessibilityAction { model.expanded.toggle() }
+                    .accessibilityAction { model.toggleHidden() }
                 } else { Text("NotchShelf").font(.headline); Spacer() }
                 if model.scanning { ProgressView().controlSize(.mini) }
                 Button(action:model.keyboard) {
@@ -101,12 +114,22 @@ struct Drawer: View {
                     Image(systemName:"arrow.clockwise").frame(width:24,height:24)
                 }.help("Refresh").accessibilityLabel("Refresh")
             }.buttonStyle(.borderless).frame(height:26)
-            if model.trusted && model.expanded { section(true) }
+            if model.trusted && (model.expanded || model.closing) {
+                section(true).allowsHitTesting(model.expanded).accessibilityHidden(!model.expanded)
+            }
             if !model.message.isEmpty { Text(model.message).font(.callout).frame(height:44) }
         }
         .padding(.horizontal,12).padding(.vertical,10)
-        .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.top)
+        // A fixed outer proposal pins the stack even when SwiftUI inserts
+        // the next row before AppKit starts resizing the window.
+        .frame(maxWidth:.infinity)
+        .frame(height: canvasHeight, alignment:.top)
         .onChange(of:model.layout.size) { _, size in model.resize(size) }
+    }
+
+    private var canvasHeight: CGFloat {
+        let layout = model.layout
+        return layout.size.height + (model.closing && !model.expanded ? layout.grid(layout.hidden) + 5 : 0)
     }
 
     @ViewBuilder func section(_ hidden: Bool) -> some View {
@@ -225,7 +248,7 @@ struct ClickArea: NSViewRepresentable {
                 if let target = model.destination { model.move(id, to:target) }
             } else if bounds.contains(convert(event.locationInWindow, from:nil)) {
                 if let selected = pressed { model.choose(selected,secondary) }
-                else if hiddenSection { model.expanded.toggle() }
+                else if hiddenSection { model.toggleHidden() }
             }
         }
         override func mouseDown(with event: NSEvent) { arm(event.modifierFlags.contains(.control)) }

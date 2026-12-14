@@ -9,7 +9,7 @@ import SwiftUI
         defer { isolated.removePersistentDomain(forName: suite) }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        let panel = NSPanel(contentRect:CGRect(x:30,y:50,width:332,height:95),styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
+        let panel = NSPanel(contentRect:CGRect(x:30,y:400,width:332,height:95),styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
         let model = Model(defaults: isolated)
         model.order = ShelfOrder()
         model.trusted = true
@@ -21,8 +21,8 @@ import SwiftUI
         panel.contentView = content
         model.resize = { size in
             DispatchQueue.main.async {
-                panel.setContentSize(model.layout.size)
-                content.fitLayers()
+                let size = model.layout.size
+                content.resize(to:CGRect(x:30,y:495-size.height,width:size.width,height:size.height),animated:true)
             }
         }
         panel.orderFrontRegardless()
@@ -53,7 +53,35 @@ import SwiftUI
         let header = target(nil)
         header.mouseDown(with:event(.leftMouseDown,header))
         header.mouseUp(with:event(.leftMouseUp,header))
-        wait(0.15)
+        func checkMotion(opening:Bool) {
+            var last = panel.frame.height
+            var positions = Set<CGFloat>()
+            for _ in 0..<32 {
+                wait(0.01)
+                let height = panel.frame.height
+                let tile = target("Three")
+                let top = panel.frame.maxY
+                let tileY = panel.convertToScreen(tile.convert(tile.bounds,to:nil)).maxY
+                let buttonY = panel.convertToScreen(header.convert(header.bounds,to:nil)).maxY
+                precondition(top == 495 && tileY == 485 && buttonY == 436)
+                precondition(opening ? height >= last : height <= last)
+                positions.insert(height)
+                last = height
+            }
+            if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                precondition(positions.count > 2)
+            }
+        }
+        checkMotion(opening:true)
+        model.toggleHidden()
+        checkMotion(opening:false)
+        print("64 motion samples passed with stationary icons, button and top edge")
+        model.toggleHidden()
+        wait(0.06)
+        model.toggleHidden()
+        wait(0.05)
+        model.toggleHidden()
+        wait(0.32)
         precondition(model.expanded)
         precondition(panel.frame.height == 138)
         drag("Two","Three")
@@ -66,7 +94,7 @@ import SwiftUI
             model.update(Array(samples.prefix([7,8,11,3,7][i % 5])))
             model.expanded = i % 2 == 0
             if !panel.isVisible { panel.orderFrontRegardless() }
-            wait(0.08)
+            wait(0.27)
             let bounds = content.bounds
             precondition(bounds.size == model.layout.size)
             precondition(content.host.frame == bounds && content.backdrop.frame == bounds)

@@ -76,6 +76,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
     func toggle(_ s: NSScreen, x: CGFloat) {
         if panel.isVisible { panel.orderOut(nil); return }
         endReveal()
+        model.closing = false
         model.expanded = false
         reload()
         present(s,x:x)
@@ -89,19 +90,13 @@ final class Shelf: NSObject, NSApplicationDelegate {
             guard let self else { return }
             pendingResize = false
             guard panel.isVisible, let screen = panel.screen else { return }
-            fitPanel(on:screen)
+            fitPanel(on:screen, animated:true)
         }
     }
-    private func fitPanel(on screen:NSScreen) {
+    private func fitPanel(on screen:NSScreen, animated:Bool = false) {
         let size = model.layout.size
         let target = Layout.panel(anchor:anchor, width:size.width, height:size.height, screen:screen.frame)
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0
-            context.allowsImplicitAnimation = false
-            if panel.frame != target { panel.setFrame(target, display:false) }
-            (panel.contentView as? PanelContent)?.fitLayers()
-            panel.contentView?.layoutSubtreeIfNeeded()
-        }
+        (panel.contentView as? PanelContent)?.resize(to:target,animated:animated)
     }
     func present(_ s:NSScreen, x:CGFloat) {
         let top = s.frame.maxY - max(s.safeAreaInsets.top, NSStatusBar.system.thickness)

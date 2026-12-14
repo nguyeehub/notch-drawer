@@ -42,7 +42,7 @@ struct DrawerSize {
     let trusted: Bool
     let message: Bool
 
-    var columns: Int { min(10, max(7, primary, expanded ? hidden : 0)) }
+    var columns: Int { min(10, max(7, primary)) }
     func rows(_ count:Int) -> Int { max(1, (count + columns - 1) / columns) }
     func grid(_ count:Int) -> CGFloat { CGFloat(min(4,rows(count)) * 38) }
     var size: CGSize {
