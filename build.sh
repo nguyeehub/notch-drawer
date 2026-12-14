@@ -13,6 +13,6 @@ if [[ ${1:-} == test ]]; then
   build/tests
 fi
 if [[ ${1:-} == interaction ]]; then
-  swiftc -module-cache-path "${SWIFT_MODULE_CACHE_PATH:-build/cache}" Sources/{Items,Drawer,Order,Layout,Glyphs}.swift Tests/Interaction.swift -o build/interaction
+  swiftc -module-cache-path "${SWIFT_MODULE_CACHE_PATH:-build/cache}" Sources/{Items,Drawer,Order,Layout,Glyphs,PanelContent}.swift Tests/Interaction.swift -o build/interaction
   build/interaction
 fi

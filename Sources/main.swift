@@ -7,6 +7,8 @@ final class Panel: NSPanel {
 
 final class Shelf: NSObject, NSApplicationDelegate {
     let model = Model()
+    private var pendingResize = false
+    private var anchor: CGPoint = .zero
     let panel = Panel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     var status: NSStatusItem?
     var divider: NSStatusItem?
@@ -22,44 +24,8 @@ final class Shelf: NSObject, NSApplicationDelegate {
         panel.backgroundColor = .clear
         panel.hasShadow = false
         panel.hidesOnDeactivate = false
-        let host = NSHostingView(rootView: Drawer(model: model))
-        host.sizingOptions = []
-        host.autoresizingMask = [.width, .height]
-        let shell = NSView(frame:NSRect(origin:.zero,size:model.layout.size))
-        shell.wantsLayer = true
-        shell.layer?.backgroundColor = NSColor.clear.cgColor
-        shell.layer?.cornerRadius = 21
-        shell.layer?.cornerCurve = .continuous
-        shell.layer?.masksToBounds = true
-        panel.contentView = shell
-        host.frame = shell.bounds
-        if let glass = NSClassFromString("NSGlassEffectView") as? NSView.Type,
-           glass.instancesRespond(to: NSSelectorFromString("setContentView:")) {
-            let view = glass.init(frame: shell.bounds)
-            if view.responds(to: NSSelectorFromString("setCornerRadius:")) {
-                view.setValue(21.0, forKey: "cornerRadius")
-            }
-            view.setValue(host, forKey: "contentView")
-            view.autoresizingMask = [.width,.height]
-            shell.addSubview(view)
-        } else {
-            let view = NSVisualEffectView(frame:shell.bounds)
-            view.material = .popover
-            view.state = .active
-            view.wantsLayer = true
-            view.layer?.cornerRadius = 21
-            view.layer?.masksToBounds = true
-            view.addSubview(host)
-            view.autoresizingMask = [.width,.height]
-            shell.addSubview(view)
-        }
-        model.resize = { [weak self] size in
-            guard let self, panel.isVisible, let screen = panel.screen else { return }
-            let old = panel.frame
-            let frame = Layout.panel(anchor: CGPoint(x:old.midX,y:old.maxY+5),
-                                     width:size.width,height:size.height,screen:screen.frame)
-            panel.setFrame(frame,display:true)
-        }
+        panel.contentView = PanelContent(model: model)
+        model.resize = { [weak self] _ in self?.scheduleResize() }
         model.refresh = { [weak self] in
             guard let self else { return }
             if model.trusted != AXIsProcessTrusted() { openDefault() }
@@ -114,11 +80,34 @@ final class Shelf: NSObject, NSApplicationDelegate {
         reload()
         present(s,x:x)
     }
+    private func scheduleResize() {
+        // SwiftUI can publish several sizes in one layout pass. Apply only the
+        // latest one, outside that pass, so a stale resize cannot win on reopen.
+        guard !pendingResize else { return }
+        pendingResize = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            pendingResize = false
+            guard panel.isVisible, let screen = panel.screen else { return }
+            fitPanel(on:screen)
+        }
+    }
+    private func fitPanel(on screen:NSScreen) {
+        let size = model.layout.size
+        let target = Layout.panel(anchor:anchor, width:size.width, height:size.height, screen:screen.frame)
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0
+            context.allowsImplicitAnimation = false
+            if panel.frame != target { panel.setFrame(target, display:false) }
+            (panel.contentView as? PanelContent)?.fitLayers()
+            panel.contentView?.layoutSubtreeIfNeeded()
+        }
+    }
     func present(_ s:NSScreen, x:CGFloat) {
         let top = s.frame.maxY - max(s.safeAreaInsets.top, NSStatusBar.system.thickness)
-        let target = Layout.panel(anchor: CGPoint(x:x,y:top), width:model.layout.size.width, height:model.layout.size.height, screen: s.frame)
+        anchor = CGPoint(x:x,y:top)
+        fitPanel(on:s)
         let animate = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        panel.setFrame(target, display: true)
         panel.alphaValue = animate ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
         if animate {
