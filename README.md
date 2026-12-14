@@ -26,7 +26,7 @@ NotchShelf expands an empty status item to push the icons on its left offscreen.
 
 The panel fits up to ten icons per row and expands only for additional rows and the open Hidden section. After four rows in a section, scroll for more. The panel clips its glass surface to a rounded outline and disables the rectangular window shadow.
 
-NotchShelf reads static menu bar templates from installed app resources when available. Other apps use monochrome system symbols or initials. App names appear on hover and are available to VoiceOver. Live menu text, badges and status changes are not mirrored. No Screen Recording permission is required.
+NotchShelf reads static menu bar templates from installed app resources when available. When a template is unavailable, the shelf and drag preview use the app’s own full-colour icon. App names appear on hover and are available to VoiceOver. Live menu text, badges and status changes are not mirrored. No Screen Recording permission is required.
 
 ## Everyday controls
 

@@ -136,8 +136,9 @@ struct Tile: View {
     let hidden: Bool
     @State private var hovering = false
     var body: some View {
-        Image(nsImage:Glyphs.image(item)).renderingMode(.template)
-        .resizable().scaledToFit().frame(width:22,height:20)
+        let image = Glyphs.image(item)
+        Image(nsImage:image).renderingMode(image.isTemplate ? .template : .original)
+        .resizable().scaledToFit().frame(width:image.isTemplate ? 22 : 24,height:image.isTemplate ? 20 : 24)
         .frame(maxWidth:.infinity).frame(height:38)
         .background(.primary.opacity(hovering ? 0.11 : 0), in: RoundedRectangle(cornerRadius:10))
         .opacity(model.dragging == item.id ? 0.4 : 1)

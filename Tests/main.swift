@@ -68,3 +68,10 @@ precondition(compact(11).size.height == 133)
 precondition(compact(50).size.height == compact(40).size.height)
 precondition(compact(0,7,true).size.height == 138)
 print("7 compact sizing checks passed")
+
+let sampleIcon = NSImage(size: NSSize(width: 32, height: 32))
+sampleIcon.isTemplate = true
+let fallback = Glyphs.artwork(url: nil, appIcon: sampleIcon)
+precondition(!fallback.isTemplate && fallback.size == sampleIcon.size)
+precondition(sampleIcon.isTemplate && fallback !== sampleIcon)
+print("2 icon fallback checks passed")

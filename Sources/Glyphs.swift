@@ -6,11 +6,11 @@ enum Glyphs {
     static let cache = NSCache<NSString, NSImage>()
 
     static func image(_ item: Item) -> NSImage {
-        let url = NSRunningApplication(processIdentifier:item.pid)?.bundleURL
+        let app = NSRunningApplication(processIdentifier:item.pid)
+        let url = app?.bundleURL
         let key = "\(item.pid)-\(item.id)" as NSString
         if let image = cache.object(forKey:key) { return image }
-        let result = url.flatMap(template) ?? fallback(item)
-        result.isTemplate = true
+        let result = artwork(url: url, appIcon: app?.icon)
         cache.setObject(result, forKey:key)
         return result
     }
@@ -41,21 +41,16 @@ enum Glyphs {
         return NSImage(contentsOf:root.appendingPathComponent("app-\(arch).asar.unpacked/dist/resources/macos-menubar-icon-Template@2x.png"))
     }
 
-    private static func fallback(_ item:Item) -> NSImage {
-        let symbol: String
-        switch item.name.lowercased() {
-        case "amphetamine": symbol = "capsule.lefthalf.filled"
-        case "microsoft outlook", "outlook": symbol = "calendar"
-        case "raycast": symbol = "command"
-        case "okta verify": symbol = "checkmark.circle"
-        case "iru menu": symbol = "shield"
-        case "maccy": symbol = "clipboard"
-        case "cleanshot x": symbol = "viewfinder"
-        default:
-            let initial = item.name.lowercased().first ?? "?"
-            symbol = "\(initial).circle"
+    static func artwork(url: URL?, appIcon: @autoclosure () -> NSImage?) -> NSImage {
+        if let glyph = url.flatMap(template) {
+            glyph.isTemplate = true
+            return glyph
         }
-        return NSImage(systemSymbolName:symbol,accessibilityDescription:item.name)
-            ?? NSImage(systemSymbolName:"circle.dotted",accessibilityDescription:item.name) ?? NSImage()
+        let icon = appIcon() ?? url.map { NSWorkspace.shared.icon(forFile: $0.path) }
+        if let copy = icon?.copy() as? NSImage {
+            copy.isTemplate = false
+            return copy
+        }
+        return NSImage(systemSymbolName: "app", accessibilityDescription: nil) ?? NSImage()
     }
 }
