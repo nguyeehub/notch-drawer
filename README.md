@@ -2,13 +2,27 @@
 
 Click your Mac’s notch to open a compact drawer of menu bar apps. Click an icon to use its menu, right-click for its secondary action, or tuck rarely used apps into **Hidden**.
 
+**[Download Notch Drawer for Mac](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.0/Notch-Drawer-0.1.0-universal.dmg)** · macOS 14+ · Apple silicon and Intel · [Release notes](https://github.com/nguyeehub/notch-drawer/releases/latest)
+
 ![Opening Notch Drawer and expanding the Hidden row](docs/open-drawer.gif)
 
 On a notched Mac, the drawer takes up no permanent menu bar space. If no notched display is connected, a menu bar button opens the same drawer.
 
 ## Install
 
-You’ll need macOS 14 or later and recent Xcode Command Line Tools. If you don’t have the tools yet, run `xcode-select --install` and finish the installer first.
+1. Download the **.dmg** above and double-click it.
+2. Drag **Notch Drawer** onto **Applications**, then eject the disk image.
+3. Open **Notch Drawer** from Applications.
+4. Choose **Allow Accessibility**, enable **Notch Drawer** in **System Settings → Privacy & Security → Accessibility**, then reopen the drawer and click **Refresh**.
+
+**First launch.** This build is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer and you trust the download, go to **System Settings → Privacy & Security → Open Anyway** after trying to launch it. See [Apple’s guidance](https://support.apple.com/en-us/102445).
+
+To update, quit with the power button, download the new disk image and replace the app in Applications.
+
+<details>
+<summary>Build from source instead</summary>
+
+You’ll need recent Xcode Command Line Tools. If you don’t have them yet, run `xcode-select --install` and finish the installer first.
 
 ```sh
 git clone https://github.com/nguyeehub/notch-drawer.git
@@ -19,7 +33,9 @@ open "build/Notch Drawer.app"
 
 The build uses Swift, AppKit and SwiftUI with no third-party packages. You can run the app from the build folder. If you prefer Applications, move it there before granting access.
 
-Choose **Allow Accessibility** and enable **Notch Drawer** under **System Settings → Privacy & Security → Accessibility**. Reopen the drawer and click **Refresh**.
+Run `./build.sh universal` to build both architectures. Grant Accessibility access as described above.
+
+</details>
 
 ## Choose what stays in the menu bar
 
@@ -73,7 +89,7 @@ On notched screens, the drawer uses the space behind the notch to give hidden me
 - **A system icon disappeared.** Right-click Refresh, choose Arrange Menu Bar and Command-drag the control to the right of the divider.
 - **Access stopped working after an update.** The default build uses an ad hoc signature. Remove the previous Accessibility entry and add the rebuilt app. If you have a signing identity, you can set `SIGN_IDENTITY` before building.
 
-## Update and test
+## Update and test a source checkout
 
 Quit with the power button, then run these commands in the checkout.
 

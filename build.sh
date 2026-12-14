@@ -4,7 +4,18 @@ cd "$(dirname "$0")"
 app="build/Notch Drawer.app"
 mkdir -p "$app/Contents/MacOS"
 export MACOSX_DEPLOYMENT_TARGET=14.0
-swiftc -module-cache-path "${SWIFT_MODULE_CACHE_PATH:-build/cache}" -O Sources/*.swift -o "$app/Contents/MacOS/NotchDrawer"
+cache="${SWIFT_MODULE_CACHE_PATH:-build/cache}"
+binary="$app/Contents/MacOS/NotchDrawer"
+compile() {
+  swiftc -target "$1-apple-macosx$MACOSX_DEPLOYMENT_TARGET" -module-cache-path "$cache" -O Sources/*.swift -o "$2"
+}
+if [[ ${1:-} == universal ]]; then
+  compile arm64 build/NotchDrawer-arm64
+  compile x86_64 build/NotchDrawer-x86_64
+  lipo -create build/NotchDrawer-arm64 build/NotchDrawer-x86_64 -output "$binary"
+else
+  compile "$(uname -m)" "$binary"
+fi
 cp Info.plist "$app/Contents/"
 codesign --force --sign "${SIGN_IDENTITY:--}" "$app"
 codesign --verify --strict "$app"
