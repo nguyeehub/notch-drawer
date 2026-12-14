@@ -53,7 +53,7 @@ Run `./build.sh universal` to build both architectures. Grant Accessibility acce
 2. Hold **⌘ Command** and drag icons in the macOS menu bar. Everything **left** of the divider hides. Everything **right** stays visible, space permitting. You can move the divider itself, too.
 3. Click the notch to reopen the drawer if it closed, then click **Done**.
 
-![Right-clicking Refresh, choosing Arrange Menu Bar, moving an icon to the right of the divider and clicking Done](docs/arrange-menu-bar.gif)
+![Right-clicking Refresh, choosing Arrange Menu Bar, moving an icon to the right of the divider and clicking Done](docs/arrange-menu-bar-with-notch.gif)
 
 **Keep system controls you use on the right.** The divider hides Apple controls too, and they don’t appear in the app grid. The keyboard button lets you switch input languages even if the original Input menu is hidden. On a Mac without a notch, keep the drawer’s launcher on the right.
 
