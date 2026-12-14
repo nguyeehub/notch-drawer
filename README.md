@@ -2,7 +2,7 @@
 
 Click your Mac’s notch to open a compact drawer of menu bar apps. Click an icon to use its menu, right-click for its secondary action, or tuck rarely used apps into **Hidden**.
 
-**[Download Notch Drawer for Mac](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.0/Notch-Drawer-0.1.0-universal.dmg)** · macOS 14+ · Apple silicon and Intel · [Release notes](https://github.com/nguyeehub/notch-drawer/releases/latest)
+**[Download Notch Drawer for Mac](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.1/Notch-Drawer-0.1.1-universal.dmg)** · macOS 14+ · Apple silicon and Intel · [Release notes](https://github.com/nguyeehub/notch-drawer/releases/latest)
 
 ![Opening Notch Drawer and expanding the Hidden row](docs/open-drawer.gif)
 
