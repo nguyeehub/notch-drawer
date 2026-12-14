@@ -18,3 +18,18 @@ enum Layout {
         return CGRect(x: x, y: anchor.y - height - 5, width: w, height: height).integral
     }
 }
+
+extension Layout {
+    // Reserve enough space to put the divider itself into notch overflow.
+    // Shorter spacers can force macOS to reorder the visible controls.
+    static func anchorWidth(rightArea: CGFloat) -> CGFloat {
+        max(1, rightArea - 164)
+    }
+
+    static func centeredOrigin(_ rect:CGRect, screen:CGRect, barHeight:CGFloat) -> CGPoint? {
+        guard rect.minY >= screen.minY - 8, rect.minY <= screen.minY + barHeight + 24,
+              rect.height > 35, rect.width > 35, rect.width < screen.width - 16,
+              rect.height < screen.height - barHeight - 8 else { return nil }
+        return CGPoint(x:(screen.midX - rect.width/2).rounded(), y:screen.minY + barHeight + 3)
+    }
+}

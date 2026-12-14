@@ -26,11 +26,21 @@ extension Shelf {
         let token = UUID()
         activationID = token
         let temporary = !model.setup && (item.hidden || revealing)
+        let display = panel.screen ?? NSScreen.main
+        var placement: Placement?
         if temporary {
             revealing = true
-            // Free as much space as possible while the original item anchors its menu.
-            divider?.length = 0
+            if let display, let area = display.auxiliaryTopRightArea,
+               !NSEvent.modifierFlags.contains(.option) {
+                divider?.length = Layout.anchorWidth(rightArea:area.width)
+                let y = (NSScreen.screens.first?.frame.maxY ?? 0) - display.frame.maxY
+                placement = Placement(screen:CGRect(x:display.frame.minX,y:y,width:display.frame.width,height:display.frame.height),
+                                      height:display.safeAreaInsets.top)
+            } else {
+                divider?.length = 0
+            }
         }
+        let anchor = placement
         let screens = NSScreen.screens.map(\.frame)
         worker.asyncAfter(deadline:.now() + (temporary ? 0.18 : 0)) {
             var ready = false
@@ -51,6 +61,11 @@ extension Shelf {
                         guard self.activationID == token else { return }
                         guard sent else { self.unavailable(); return }
                         if temporary {
+                            if let anchor {
+                                self.worker.asyncAfter(deadline:.now()+0.08) {
+                                    anchor.center(pid:item.pid,excluding:watch.baseline)
+                                }
+                            }
                             self.observe(item.pid, token:token, watch:watch, start:ProcessInfo.processInfo.systemUptime)
                         }
                     }
