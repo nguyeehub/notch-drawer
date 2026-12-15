@@ -20,9 +20,9 @@ The [Homebrew cask](https://github.com/nguyeehub/homebrew-tap/blob/main/Casks/no
 
 ### Open at Login
 
-Open Notch Drawer once from Applications. It registers with macOS so it can start quietly when you sign in. Click the notch or the smiling menu bar button when you need the drawer.
+Open Notch Drawer once from **Applications** after installing or updating. It turns on **Open at Login** by default and starts quietly the next time you sign in. Click the notch or the smiling menu bar button when you need the drawer.
 
-Right-click **Refresh** or the smiling menu bar button and choose **Open at Login** to turn it off or back on. Quitting stops the app for the current session. You can also manage it in **System Settings → General → Login Items**.
+Right-click **Refresh** or the smiling menu bar button and choose **Open at Login** to turn it off or back on. If you turn it off, Notch Drawer remembers your choice. Quitting alone stops the app for the current session. You can also manage it in **System Settings → General → Login Items**.
 
 ### Switching to the cask
 
@@ -59,12 +59,12 @@ The button appears automatically when your main display has no notch. If you ope
 
 ### Download the disk image
 
-1. [Download the universal DMG](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.2/Notch-Drawer-0.1.2-universal.dmg) and double-click it.
+1. [Download the universal DMG](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.3/Notch-Drawer-0.1.3-universal.dmg) and double-click it.
 2. Drag **Notch Drawer** onto **Applications**, then eject the disk image.
 3. Open **Notch Drawer** from Applications.
 4. Choose **Allow Accessibility**, enable **Notch Drawer** in **System Settings → Privacy & Security → Accessibility**, then reopen the drawer and click **Refresh**.
 
-**First launch.** The v0.1.2 download is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer and you trust the download, go to **System Settings → Privacy & Security → Open Anyway** after trying to launch it. See [Apple’s guidance](https://support.apple.com/en-us/102445).
+**First launch.** The v0.1.3 download is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer and you trust the download, go to **System Settings → Privacy & Security → Open Anyway** after trying to launch it. See [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 **Managed Macs.** Your organisation can [restrict which apps can run](https://support.apple.com/guide/deployment/dep61dc030/web). If **Open Anyway** is unavailable or the app still won’t open, ask IT whether they can approve Notch Drawer or require a notarized build. Accessibility access only applies after the app launches.
 
@@ -109,7 +109,7 @@ Run `./build.sh universal` to build both architectures. Grant Accessibility acce
 | Hover over an icon | See the app name and any extra description it provides. |
 | Click the keyboard | Choose one of your enabled keyboard inputs. |
 | Click Refresh | Scan again for running apps and menu bar items. |
-| **Right-click Refresh** | Choose **Arrange Menu Bar…** to change the divider position. |
+| **Right-click Refresh** | Toggle **Open at Login** or choose **Arrange Menu Bar…** to change the divider position. |
 | Press Escape or click outside | Close the drawer. |
 | Click the power button after Refresh | Quit Notch Drawer and release the menu bar space it occupied. |
 
