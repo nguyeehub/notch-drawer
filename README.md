@@ -63,18 +63,20 @@ Choose which icons stay in the menu bar and open the rest from the notch.
 
 The button appears automatically when your main display has no notch. If you open the lid and keep the external monitor as your main display, both the button and the MacBook notch work. Make the notched display primary again and the button disappears.
 
+After you connect or disconnect a monitor or wake your Mac, Notch Drawer rechecks the launcher position. If the smiling button lands on the hidden side, the app tries to move it back automatically. If you’re arranging icons yourself, click **Done** when you’re finished.
+
 **Can’t find the button?** Open Notch Drawer from Applications, right-click **Refresh** and choose **Arrange Menu Bar…**. Hold **⌘ Command**, drag the smiling button to the right of the divider and click **Done**.
 
 ## Other installation options
 
 ### Download the disk image
 
-1. [Download the universal DMG](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.4/Notch-Drawer-0.1.4-universal.dmg) and double-click it.
+1. [Download the universal DMG](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.5/Notch-Drawer-0.1.5-universal.dmg) and double-click it.
 2. Drag **Notch Drawer** onto **Applications**, then eject the disk image.
 3. Open **Notch Drawer** from Applications.
 4. Choose **Allow Accessibility**, enable **Notch Drawer** in **System Settings → Privacy & Security → Accessibility**, then reopen the drawer and click **Refresh**.
 
-**First launch.** The v0.1.4 download is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer and you trust the download, go to **System Settings → Privacy & Security → Open Anyway** after trying to launch it. See [Apple’s guidance](https://support.apple.com/en-us/102445).
+**First launch.** The v0.1.5 download is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer and you trust the download, go to **System Settings → Privacy & Security → Open Anyway** after trying to launch it. See [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 **Managed Macs.** Your organisation can [restrict which apps can run](https://support.apple.com/guide/deployment/dep61dc030/web). If **Open Anyway** is unavailable or the app still won’t open, ask IT whether they can approve Notch Drawer or require a notarized build. Accessibility access only applies after the app launches.
 

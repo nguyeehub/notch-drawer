@@ -10,6 +10,22 @@ precondition(Layout.launcherPosition(saved:359,divider:358) < 358)
 precondition(Layout.launcherPosition(saved:220,divider:358) == 220)
 print("8 launcher and display checks passed")
 
+// AppKit reports the collapsed divider as a wide window spanning offscreen.
+let external = CGRect(x:0, y:0, width:2560, height:1440)
+let collapsed = CGRect(x:-2944, y:1410, width:5016, height:30)
+let smile = CGRect(x:2072, y:1410, width:38, height:30)
+let misplaced = CGRect(x:1531, y:1410, width:38, height:30)
+let expandedDivider = CGRect(x:2080, y:1410, width:30, height:30)
+precondition(Layout.launcherPosition(saved:1129, divider:480) == 448)
+precondition(Layout.launcherReachable(icon:smile, divider:collapsed, screens:[external]))
+precondition(!Layout.launcherReachable(icon:misplaced, divider:expandedDivider, screens:[external]))
+precondition(!Layout.launcherReachable(icon:nil, divider:collapsed, screens:[external]))
+precondition(!Layout.launcherReachable(icon:smile, divider:.zero, screens:[external]))
+precondition(!Layout.launcherReachable(icon:smile, divider:collapsed, screens:[]))
+precondition(!Layout.launcherReachable(icon:smile.offsetBy(dx:2560,dy:0), divider:collapsed, screens:[external]))
+precondition(Layout.launcherReachable(icon:smile.offsetBy(dx:-2560,dy:0), divider:collapsed.offsetBy(dx:-2560,dy:0), screens:[external.offsetBy(dx:-2560,dy:0)]))
+print("8 display switch and launcher recovery checks passed")
+
 let bar = CGRect(x: 860, y: 0, width: 652, height: 33)
 let icon = CGRect(x: 866, y: 0, width: 44, height: 33)
 func hidden(_ x: CGFloat, _ visible: Bool) -> Bool {

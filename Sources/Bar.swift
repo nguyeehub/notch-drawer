@@ -20,6 +20,14 @@ extension Shelf {
             }
             prefs.set(true,forKey:"migratedLauncher")
         }
+        installDivider()
+        model.setup = !hasLayout && !prefs.bool(forKey:"configured")
+        if !model.setup { scheduleBarCheck() }
+        model.arrange = { [weak self] in self?.showSetup() }
+        model.finishSetup = { [weak self] in self?.completeSetup() }
+    }
+
+    private func installDivider() {
         let divider = NSStatusBar.system.statusItem(withLength:14)
         divider.autosaveName = "Divider"
         self.divider = divider
@@ -27,15 +35,6 @@ extension Shelf {
         divider.button?.action = #selector(showSetup)
         divider.button?.toolTip = "Everything to the left will hide"
         expandBar()
-        model.setup = !hasLayout && !prefs.bool(forKey:"configured")
-        if !model.setup {
-            DispatchQueue.main.asyncAfter(deadline:.now() + 0.4) { [weak self] in
-                guard let self, !model.setup else { return }
-                collapseBar()
-            }
-        }
-        model.arrange = { [weak self] in self?.showSetup() }
-        model.finishSetup = { [weak self] in self?.completeSetup() }
     }
 
     func updateLauncher() {
@@ -71,6 +70,8 @@ extension Shelf {
     }
 
     @objc func showSetup() {
+        barCheck?.cancel()
+        automaticSetup = false
         model.setup = true
         endReveal()
         expandBar()
@@ -79,20 +80,81 @@ extension Shelf {
 
     @objc func completeSetup() {
         panel.orderOut(nil)
+        automaticSetup = false
+        model.setup = false
         collapseBar()
     }
 
-    // Divider placement is independent of item discovery and Accessibility access.
-    func collapseBar() {
-        if let status {
-            guard let edge = divider?.button?.window?.frame.maxX,
-                  let icon = status.button?.window?.frame,
-                  icon.midX >= edge, NSScreen.screens.contains(where: { $0.frame.intersects(icon) }) else {
-                showSetup()
-                model.message = "Move Notch Drawer to the right of the divider to keep the launcher visible."
+    // No polling. Check once after AppKit settles, then verify the collapsed
+    // layout. A new display notification supersedes the entire pending sequence.
+    func scheduleBarCheck(attempt: Int = 0, verify: Bool = false) {
+        barCheck?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, !NSScreen.screens.isEmpty else { return }
+            let before = status
+            updateLauncher()
+            guard (!model.setup || automaticSetup), !revealing else { return }
+            if before !== status, status != nil {
+                scheduleBarCheck(attempt: attempt)
                 return
             }
+            if !launcherReady {
+                switch attempt {
+                case 0:
+                    // AppKit may still be moving the windows between screens.
+                    scheduleBarCheck(attempt: 1)
+                case 1:
+                    rebuildBar()
+                    scheduleBarCheck(attempt: 2)
+                case 2:
+                    scheduleBarCheck(attempt: 3)
+                default:
+                    showSetup()
+                    automaticSetup = true
+                    model.message = "⌘-drag the smiling button right of the divider, then click Done."
+                }
+                return
+            }
+            if !verify || divider?.length != 10000 {
+                hideItems()
+                if status != nil { scheduleBarCheck(attempt: attempt, verify: true) }
+            }
         }
+        barCheck = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + (verify ? 0.8 : 0.4), execute: work)
+    }
+
+    private var launcherReady: Bool {
+        guard let status else { return true }
+        return Layout.launcherReachable(icon: status.button?.window?.frame,
+                                        divider: divider?.button?.window?.frame,
+                                        screens: NSScreen.screens.map(\.frame))
+    }
+
+    private func rebuildBar() {
+        // Restore only our two items in the same order as a clean launch.
+        // Removing an autosaved item can erase its preferred position.
+        let prefs = UserDefaults.standard
+        let key = "NSStatusItem Preferred Position Divider"
+        let edge = prefs.object(forKey: key) as? Double ?? 296
+        if let divider { NSStatusBar.system.removeStatusItem(divider) }
+        if let status { NSStatusBar.system.removeStatusItem(status) }
+        divider = nil
+        status = nil
+        prefs.set(edge, forKey: key)
+        prefs.set(Layout.launcherPosition(saved: edge, divider: edge),
+                  forKey: "NSStatusItem Preferred Position Shelf")
+        updateLauncher()
+        installDivider()
+    }
+
+    func collapseBar() {
+        guard launcherReady else { scheduleBarCheck(); return }
+        hideItems()
+    }
+
+    private func hideItems() {
+        automaticSetup = false
         model.setup = false
         model.message = ""
         UserDefaults.standard.set(true,forKey:"configured")

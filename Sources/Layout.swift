@@ -17,6 +17,18 @@ enum Layout {
         saved < divider ? saved : max(0, divider - 32)
     }
 
+    static func launcherReachable(icon: CGRect?, divider: CGRect?, screens: [CGRect]) -> Bool {
+        guard let icon, let divider, !icon.isEmpty, !divider.isEmpty else { return false }
+        // The collapsed divider extends offscreen. Only its right edge belongs
+        // to the menu bar. Ignore vertical offsets when the bar is auto-hidden.
+        return screens.contains { screen in
+            abs(icon.maxY - screen.maxY) <= max(40, icon.height) &&
+            abs(divider.maxY - screen.maxY) <= max(40, divider.height) &&
+            icon.minX >= screen.minX - 1 && icon.maxX <= screen.maxX + 1 &&
+            divider.maxX >= screen.minX - 1 && icon.midX >= divider.maxX
+        }
+    }
+
     static func hidden(_ rect: CGRect, windows: [BarWindow], bars: [CGRect]) -> Bool {
         guard bars.contains(where: { $0.contains(CGPoint(x: rect.midX, y: rect.midY)) }) else { return true }
         let matching = windows.filter { abs($0.rect.midX - rect.midX) < 3 && abs($0.rect.midY - rect.midY) < 5 }

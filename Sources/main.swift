@@ -12,6 +12,8 @@ final class Shelf: NSObject, NSApplicationDelegate {
     let panel = Panel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     var status: NSStatusItem?
     var divider: NSStatusItem?
+    var barCheck: DispatchWorkItem?
+    var automaticSetup = false
     var activationID = UUID()
     var revealing = false
     var monitors = [Any]()
@@ -39,6 +41,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
         }
         installBar()
         NotificationCenter.default.addObserver(self, selector: #selector(configure), name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(configure), name: NSWorkspace.didWakeNotification, object: nil)
         if let global = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown,.rightMouseDown,.otherMouseDown], handler: { [weak self] e in
             guard let self else { return }
             let pt = NSEvent.mouseLocation
@@ -66,15 +69,10 @@ final class Shelf: NSObject, NSApplicationDelegate {
     }
     @objc func configure() {
         panel.orderOut(nil)
-        let hadLauncher = status != nil
-        updateLauncher()
-        // Check the new button after AppKit has placed it, just as at launch.
-        if !hadLauncher, let launcher = status {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-                guard let self, status === launcher, !model.setup, !revealing else { return }
-                collapseBar()
-            }
-        }
+        // Display changes arrive in bursts. Discard menu callbacks for the old screen.
+        activationID = UUID()
+        revealing = false
+        scheduleBarCheck()
     }
     func openDefault() {
         guard let s = NSScreen.main else { return }
