@@ -2,7 +2,23 @@
 
 Click your Mac’s notch to open a compact drawer of menu bar apps. Click an icon to use its menu, right-click for its secondary action, or tuck rarely used apps into **Hidden**.
 
-**[Download Notch Drawer for Mac](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.2/Notch-Drawer-0.1.2-universal.dmg)** · macOS 14+ · Apple silicon and Intel · [Release notes](https://github.com/nguyeehub/notch-drawer/releases/latest)
+## Install
+
+**Homebrew is recommended** for macOS 14 or later on Apple silicon and Intel. With [Homebrew](https://brew.sh/) and current Xcode Command Line Tools installed, run this in Terminal.
+
+```sh
+brew install nguyeehub/tap/notch-drawer
+```
+
+The [Homebrew formula](https://github.com/nguyeehub/homebrew-tap/blob/main/Formula/notch-drawer.rb) checks the release source archive’s SHA-256 checksum and compiles the app on your Mac. The first build can take a few minutes.
+
+**Launch** by running `notch-drawer` in Terminal. Quit any older copy first. Homebrew keeps its own copy outside Applications. To find it in Finder, run `open "$(brew --prefix notch-drawer)/libexec"`.
+
+**Enable Accessibility** in **System Settings → Privacy & Security → Accessibility** so Notch Drawer can open other apps’ menus. Reopen the drawer and click **Refresh**.
+
+**Update or uninstall** by quitting the app, then running `brew upgrade notch-drawer` or `brew uninstall notch-drawer`. After upgrading, run `notch-drawer` again. macOS may ask you to grant Accessibility again.
+
+[Other installation options](#other-installation-options) · [Release notes](https://github.com/nguyeehub/notch-drawer/releases/latest)
 
 ## The problem
 
@@ -24,16 +40,20 @@ Choose which icons stay in the menu bar and open the rest from the notch.
 
 The button appears automatically when your main display has no notch. If you open the lid and keep the external monitor as your main display, both the button and the MacBook notch work. Make the notched display primary again and the button disappears.
 
-**Can’t find the button?** Open Notch Drawer from Applications, right-click **Refresh** and choose **Arrange Menu Bar…**. Hold **⌘ Command**, drag the smiling button to the right of the divider and click **Done**.
+**Can’t find the button?** Relaunch with `notch-drawer` (or open the app from Applications for a DMG install), right-click **Refresh** and choose **Arrange Menu Bar…**. Hold **⌘ Command**, drag the smiling button to the right of the divider and click **Done**.
 
-## Install
+## Other installation options
 
-1. Download the **.dmg** above and double-click it.
+### Download the disk image
+
+1. [Download the universal DMG](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.2/Notch-Drawer-0.1.2-universal.dmg) and double-click it.
 2. Drag **Notch Drawer** onto **Applications**, then eject the disk image.
 3. Open **Notch Drawer** from Applications.
 4. Choose **Allow Accessibility**, enable **Notch Drawer** in **System Settings → Privacy & Security → Accessibility**, then reopen the drawer and click **Refresh**.
 
-**First launch.** This build is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer and you trust the download, go to **System Settings → Privacy & Security → Open Anyway** after trying to launch it. See [Apple’s guidance](https://support.apple.com/en-us/102445).
+**First launch.** The v0.1.2 download is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer and you trust the download, go to **System Settings → Privacy & Security → Open Anyway** after trying to launch it. See [Apple’s guidance](https://support.apple.com/en-us/102445).
+
+**Managed Macs.** Your organisation can [restrict which apps can run](https://support.apple.com/guide/deployment/dep61dc030/web). If **Open Anyway** is unavailable or the app still won’t open, ask IT whether they can approve Notch Drawer or require a notarized build. Accessibility access only applies after the app launches.
 
 To update, quit with the power button, download the new disk image and replace the app in Applications.
 
@@ -102,6 +122,8 @@ On notched screens, the drawer uses the space behind the notch to give hidden me
 
 ## Troubleshooting
 
+- **Homebrew says the Command Line Tools are too outdated.** Check **System Settings → General → Software Update** for a Command Line Tools update, then retry the install. For a first installation, run `xcode-select --install`.
+- **A work Mac blocks the app.** Building locally doesn’t override your organisation’s policies. Ask IT whether they can approve Notch Drawer.
 - **An app is missing.** Check Hidden, confirm the app’s menu bar option is enabled and click Refresh. Apps that don’t expose a menu bar item through Accessibility may be unavailable.
 - **A menu doesn’t open.** Try Option-click. If necessary, use Arrange Menu Bar and move that icon to the right. Avoid running two menu bar managers that hide icons at the same time.
 - **A system icon disappeared.** Right-click Refresh, choose Arrange Menu Bar and Command-drag the control to the right of the divider.
