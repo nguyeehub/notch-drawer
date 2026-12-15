@@ -102,3 +102,51 @@ precondition(!LoginItem.isLoginLaunch(launch))
 launch.setParam(NSAppleEventDescriptor(enumCode: OSType(keyAELaunchedAsLogInItem)), forKeyword: AEKeyword(keyAEPropData))
 precondition(LoginItem.isLoginLaunch(launch))
 print("8 login registration and launch checks passed")
+
+func testUpdates() throws {
+    let latest = Release(tag_name:"v0.10.0",draft:false,prerelease:false)
+    let next = try latest.newer(than:"0.9.9")
+    precondition(next == "0.10.0")
+    for current in ["0.10.0","0.10.1","1.0.0"] {
+        let result = try latest.newer(than:current)
+        precondition(result == nil)
+    }
+    for release in [Release(tag_name:"v2.0.0", draft:true, prerelease:false),
+                    Release(tag_name:"v2.0.0", draft:false, prerelease:true)] {
+        let result = try release.newer(than:"1.0.0")
+        precondition(result == nil)
+    }
+    for bad in ["1..0","2.0.0-beta","2.0.1;echo","-1.0.0",""] {
+        precondition(Release.parts(bad) == nil)
+    }
+    let fm = FileManager.default
+    let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? fm.removeItem(at:root) }
+    let app = root.appendingPathComponent("Applications/Notch Drawer.app")
+    let brew = root.appendingPathComponent("bin/brew")
+    let link = root.appendingPathComponent("Caskroom/notch-drawer/0.1.3/notch-drawer-0.1.3/build/Notch Drawer.app")
+    for folder in [brew.deletingLastPathComponent(), link.deletingLastPathComponent(), app.appendingPathComponent("Contents/MacOS")] {
+        try fm.createDirectory(at:folder, withIntermediateDirectories:true)
+    }
+    let stub = "#!/bin/sh\necho \"$*\" >> \"$0.log\"\n"
+    try stub.write(to:brew,atomically:true,encoding:.utf8)
+    try fm.setAttributes([.posixPermissions:0o755],ofItemAtPath:brew.path)
+    try fm.copyItem(at:brew,to:app.appendingPathComponent("Contents/MacOS/NotchDrawer"))
+    func find(_ url:URL) -> BrewInstall? { BrewInstall.find(app:url,version:"0.1.3",roots:[root.path]) }
+    precondition(find(app) == nil)
+    try fm.createSymbolicLink(at:link,withDestinationURL:app)
+    let cask = find(app)!
+    precondition(!cask.formula)
+    let info = ["CFBundleShortVersionString":"0.1.4","CFBundleIdentifier":"local.notchshelf.app"]
+    try PropertyListSerialization.data(fromPropertyList:info,format:.xml,options:0).write(to:app.appendingPathComponent("Contents/Info.plist"))
+    try cask.upgrade(to:"0.1.4")
+    let log = try String(contentsOfFile:brew.path + ".log",encoding:.utf8)
+    precondition(log == "update\nupgrade --cask nguyeehub/tap/notch-drawer\n")
+    do { try cask.upgrade(to:"1.0.0"); fatalError("Accepted an outdated installation") }
+    catch CocoaError.fileReadCorruptFile {}
+    let opt = root.appendingPathComponent("opt/notch-drawer/libexec/Notch Drawer.app")
+    try fm.createDirectory(at:opt,withIntermediateDirectories:true)
+    precondition(find(opt)?.formula == true)
+    print("Update version, channel, Homebrew routing and verification checks passed")
+}
+try testUpdates()

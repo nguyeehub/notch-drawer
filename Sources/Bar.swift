@@ -101,7 +101,7 @@ extension Shelf {
         divider?.length = 10000
     }
 
-    @objc func iconClick() {
+    @MainActor @objc func iconClick() {
         let event = NSApp.currentEvent
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
             panel.orderOut(nil)
@@ -119,7 +119,17 @@ extension Shelf {
             login.target = self
             login.state = LoginItem.enabled ? .on : .off
             menu.addItem(.separator())
-            option("Quit Notch Drawer",#selector(quit))
+            let updates = Updates.shared
+            if !updates.installing {
+                option("Check for Updates…", #selector(checkUpdates))
+            } else {
+                menu.addItem(withTitle:"Updating…",action:nil,keyEquivalent:"")
+            }
+            let automatic = menu.addItem(withTitle:"Automatically Check for Updates", action:#selector(toggleUpdates), keyEquivalent:"")
+            automatic.target = self
+            automatic.state = updates.automatic ? .on : .off
+            menu.addItem(.separator())
+            if !updates.installing { option("Quit Notch Drawer",#selector(quit)) }
             if let button = status?.button {
                 menu.popUp(positioning:nil, at:NSPoint(x:0,y:button.bounds.maxY+3), in:button)
             }
@@ -129,6 +139,8 @@ extension Shelf {
         if let screen = NSScreen.screens.first(where: { $0.frame.contains(p) }) { toggle(screen, x: p.x) }
     }
 
+    @MainActor @objc func checkUpdates() { Updates.shared.check() }
+    @MainActor @objc func toggleUpdates() { Updates.shared.automatic.toggle() }
     @objc func toggleLogin() { LoginItem.setEnabled(!LoginItem.enabled) }
 
     func inputMenu() -> NSMenu {

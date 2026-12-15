@@ -16,7 +16,17 @@ The [Homebrew cask](https://github.com/nguyeehub/homebrew-tap/blob/main/Casks/no
 
 **Enable Accessibility** in **System Settings → Privacy & Security → Accessibility** so Notch Drawer can open other apps’ menus. Reopen the drawer and click **Refresh**.
 
-**Update or uninstall** by quitting the app, then running `brew upgrade --cask notch-drawer` or `brew uninstall --cask notch-drawer`. Open the updated app from Applications. macOS may ask you to grant Accessibility again.
+### Updates
+
+Starting with **v0.1.4**, Notch Drawer checks GitHub for stable releases once a day. When an update is available, a blue download arrow appears next to the keyboard button in the drawer. Click it to review the update.
+
+- **Homebrew users** can choose **Update & Relaunch**. Homebrew refreshes its package lists and builds the new version locally. Leave the app running until it reopens. macOS may ask you to grant Accessibility again.
+- **Manual installs** show **View Release**. Download the new DMG, quit Notch Drawer and replace the app in Applications.
+- Right-click **Refresh** or the smiling menu bar button to **Check for Updates…** or turn off **Automatically Check for Updates**. Background checks never install anything on their own.
+
+**Coming from v0.1.3 or earlier?** Quit the app, run `brew update && brew upgrade --cask notch-drawer` once and reopen it from Applications. For the original Terminal formula, use `--formula` instead of `--cask` and relaunch with `notch-drawer`. If you installed manually, use the [disk image](#download-the-disk-image).
+
+To remove a cask installation, quit and run `brew uninstall --cask notch-drawer`.
 
 ### Open at Login
 
@@ -59,12 +69,12 @@ The button appears automatically when your main display has no notch. If you ope
 
 ### Download the disk image
 
-1. [Download the universal DMG](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.3/Notch-Drawer-0.1.3-universal.dmg) and double-click it.
+1. [Download the universal DMG](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.4/Notch-Drawer-0.1.4-universal.dmg) and double-click it.
 2. Drag **Notch Drawer** onto **Applications**, then eject the disk image.
 3. Open **Notch Drawer** from Applications.
 4. Choose **Allow Accessibility**, enable **Notch Drawer** in **System Settings → Privacy & Security → Accessibility**, then reopen the drawer and click **Refresh**.
 
-**First launch.** The v0.1.3 download is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer and you trust the download, go to **System Settings → Privacy & Security → Open Anyway** after trying to launch it. See [Apple’s guidance](https://support.apple.com/en-us/102445).
+**First launch.** The v0.1.4 download is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer and you trust the download, go to **System Settings → Privacy & Security → Open Anyway** after trying to launch it. See [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 **Managed Macs.** Your organisation can [restrict which apps can run](https://support.apple.com/guide/deployment/dep61dc030/web). If **Open Anyway** is unavailable or the app still won’t open, ask IT whether they can approve Notch Drawer or require a notarized build. Accessibility access only applies after the app launches.
 
@@ -109,7 +119,7 @@ Run `./build.sh universal` to build both architectures. Grant Accessibility acce
 | Hover over an icon | See the app name and any extra description it provides. |
 | Click the keyboard | Choose one of your enabled keyboard inputs. |
 | Click Refresh | Scan again for running apps and menu bar items. |
-| **Right-click Refresh** | Toggle **Open at Login** or choose **Arrange Menu Bar…** to change the divider position. |
+| **Right-click Refresh** | Check for updates, manage automatic checks, toggle **Open at Login** or choose **Arrange Menu Bar…** to change the divider position. |
 | Press Escape or click outside | Close the drawer. |
 | Click the power button after Refresh | Quit Notch Drawer and release the menu bar space it occupied. |
 
@@ -131,7 +141,7 @@ Accessibility lets the drawer find menu bar items and ask their apps to perform 
 
 On notched screens, the drawer uses the space behind the notch to give hidden menus an onscreen position. It asks movable popups to centre under the notch. Each app controls its own menu, so placement and right-click support vary. On other screens, the icons can briefly reappear while you use a menu.
 
-**Privacy.** Notch Drawer runs locally. It monitors mouse clicks to open and dismiss the drawer and checks window IDs and bounds to detect menu dismissal. It doesn’t capture the screen, send analytics or need Screen Recording permission.
+**Privacy.** Menu discovery and interaction run locally. Update checks request the latest public release from GitHub over HTTPS. Your app list and settings stay on your Mac. You can disable automatic checks at any time. It monitors mouse clicks to open and dismiss the drawer and checks window IDs and bounds to detect menu dismissal. It doesn’t capture the screen, send analytics or need Screen Recording permission.
 
 ## Troubleshooting
 

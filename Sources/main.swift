@@ -58,6 +58,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
         }) { monitors.append(local) }
         if !loginLaunch { openDefault() }
         LoginItem.configureOnce()
+        Updates.shared.schedule()
     }
     func notch(_ s: NSScreen) -> CGRect {
         guard let left = s.auxiliaryTopLeftArea, let right = s.auxiliaryTopRightArea else { return .null }

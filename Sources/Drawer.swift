@@ -63,6 +63,7 @@ final class Model: ObservableObject {
 
 struct Drawer: View {
     @ObservedObject var model: Model
+    @ObservedObject private var updates = Updates.shared
     var body: some View {
         GeometryReader { geometry in
             stack.frame(width:geometry.size.width, alignment:.topLeading)
@@ -108,6 +109,14 @@ struct Drawer: View {
                     .accessibilityAction { model.toggleHidden() }
                 } else { Text("Notch Drawer").font(.headline); Spacer() }
                 if model.scanning { ProgressView().controlSize(.mini) }
+                if updates.installing {
+                    ProgressView().controlSize(.small).help("Updating Notch Drawer…")
+                } else if let version = updates.available {
+                    Button(action:updates.review) {
+                        Image(systemName:"arrow.down.circle.fill").foregroundStyle(Color.accentColor)
+                            .font(.system(size:16)).frame(width:22,height:24)
+                    }.help("Update to Notch Drawer \(version)").accessibilityLabel("Update to \(version)")
+                }
                 Button(action:model.keyboard) {
                     Image(systemName:"keyboard").font(.system(size:15)).frame(width:26,height:24)
                 }.help("Switch keyboard language").accessibilityLabel("Input")
@@ -117,11 +126,14 @@ struct Drawer: View {
                 .contextMenu {
                     Button("Arrange Menu Bar…", action:model.arrange)
                     Toggle("Open at Login", isOn: Binding(get: { LoginItem.enabled }, set: LoginItem.setEnabled))
+                    Divider()
+                    Button("Check for Updates…") { updates.check() }.disabled(updates.installing)
+                    Toggle("Automatically Check for Updates", isOn:$updates.automatic)
                     if model.setup { Button("Finish Setup", action:model.finishSetup) }
                 }
                 Button { NSApp.terminate(nil) } label: {
                     Image(systemName:"power").frame(width:24,height:24)
-                }.help("Quit Notch Drawer").accessibilityLabel("Quit Notch Drawer")
+                }.disabled(updates.installing).help("Quit Notch Drawer").accessibilityLabel("Quit Notch Drawer")
             }.buttonStyle(.borderless).frame(height:26)
             if model.trusted && (model.expanded || model.closing) {
                 section(true).allowsHitTesting(model.expanded).accessibilityHidden(!model.expanded)
