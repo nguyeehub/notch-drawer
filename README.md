@@ -4,19 +4,26 @@ Click your Mac’s notch to open a compact drawer of menu bar apps. Click an ico
 
 ## Install
 
-**Homebrew is recommended** for macOS 14 or later on Apple silicon and Intel. With [Homebrew](https://brew.sh/) and current Xcode Command Line Tools installed, run this in Terminal.
+**Install with Homebrew (recommended)** on macOS 14 or later, with Apple silicon or Intel. You’ll need [Homebrew](https://brew.sh/) and current Xcode Command Line Tools. If you already have Notch Drawer, [check the switching instructions](#switching-to-the-cask) first.
 
 ```sh
-brew install nguyeehub/tap/notch-drawer
+brew install --cask nguyeehub/tap/notch-drawer
 ```
 
-The [Homebrew formula](https://github.com/nguyeehub/homebrew-tap/blob/main/Formula/notch-drawer.rb) checks the release source archive’s SHA-256 checksum and compiles the app on your Mac. The first build can take a few minutes.
+The [Homebrew cask](https://github.com/nguyeehub/homebrew-tap/blob/main/Casks/notch-drawer.rb) verifies the release archive’s SHA-256 checksum, compiles the app locally and puts **Notch Drawer** in **Applications**. The first build can take a few minutes.
 
-**Launch** by running `notch-drawer` in Terminal. Quit any older copy first. Homebrew keeps its own copy outside Applications. To find it in Finder, run `open "$(brew --prefix notch-drawer)/libexec"`.
+**Open Notch Drawer from Applications or Spotlight.** You can close Terminal after installation. Click the notch or the smiling menu bar button to open the drawer while the app is running.
 
 **Enable Accessibility** in **System Settings → Privacy & Security → Accessibility** so Notch Drawer can open other apps’ menus. Reopen the drawer and click **Refresh**.
 
-**Update or uninstall** by quitting the app, then running `brew upgrade notch-drawer` or `brew uninstall notch-drawer`. After upgrading, run `notch-drawer` again. macOS may ask you to grant Accessibility again.
+**Update or uninstall** by quitting the app, then running `brew upgrade --cask notch-drawer` or `brew uninstall --cask notch-drawer`. Open the updated app from Applications. macOS may ask you to grant Accessibility again.
+
+### Switching to the cask
+
+Quit Notch Drawer before switching. Your saved drawer order and hidden items use the same preferences.
+
+- **Original Homebrew install** (without `--cask`). Run `brew uninstall --formula notch-drawer`, then run the cask install command above.
+- **DMG or manual install.** Move the old app out of Applications for safekeeping, then run the cask install command. Homebrew won’t replace an existing manual copy.
 
 [Other installation options](#other-installation-options) · [Release notes](https://github.com/nguyeehub/notch-drawer/releases/latest)
 
@@ -40,7 +47,7 @@ Choose which icons stay in the menu bar and open the rest from the notch.
 
 The button appears automatically when your main display has no notch. If you open the lid and keep the external monitor as your main display, both the button and the MacBook notch work. Make the notched display primary again and the button disappears.
 
-**Can’t find the button?** Relaunch with `notch-drawer` (or open the app from Applications for a DMG install), right-click **Refresh** and choose **Arrange Menu Bar…**. Hold **⌘ Command**, drag the smiling button to the right of the divider and click **Done**.
+**Can’t find the button?** Open Notch Drawer from Applications, right-click **Refresh** and choose **Arrange Menu Bar…**. Hold **⌘ Command**, drag the smiling button to the right of the divider and click **Done**.
 
 ## Other installation options
 
