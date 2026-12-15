@@ -63,7 +63,15 @@ final class Shelf: NSObject, NSApplicationDelegate {
     }
     @objc func configure() {
         panel.orderOut(nil)
+        let hadLauncher = status != nil
         updateLauncher()
+        // Check the new button after AppKit has placed it, just as at launch.
+        if !hadLauncher, let launcher = status {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                guard let self, status === launcher, !model.setup, !revealing else { return }
+                collapseBar()
+            }
+        }
     }
     func openDefault() {
         guard let s = NSScreen.main else { return }

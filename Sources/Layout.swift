@@ -6,6 +6,17 @@ struct BarWindow {
 }
 
 enum Layout {
+    // The first screen owns the primary menu bar. A secondary laptop
+    // display can still accept notch clicks independently.
+    static func needsLauncher(notches: [CGRect], forceIcon: Bool) -> Bool {
+        forceIcon || notches.first?.isEmpty == true
+    }
+
+    static func launcherPosition(saved: Double, divider: Double) -> Double {
+        // Status item positions count from the right edge.
+        saved < divider ? saved : max(0, divider - 32)
+    }
+
     static func hidden(_ rect: CGRect, windows: [BarWindow], bars: [CGRect]) -> Bool {
         guard bars.contains(where: { $0.contains(CGPoint(x: rect.midX, y: rect.midY)) }) else { return true }
         let matching = windows.filter { abs($0.rect.midX - rect.midX) < 3 && abs($0.rect.midY - rect.midY) < 5 }

@@ -39,7 +39,7 @@ extension Shelf {
     }
 
     func updateLauncher() {
-        let needsLauncher = forceIcon || !NSScreen.screens.contains { !self.notch($0).isNull }
+        let needsLauncher = Layout.needsLauncher(notches: NSScreen.screens.map(notch), forceIcon: forceIcon)
         guard needsLauncher else {
             if let status {
                 NSStatusBar.system.removeStatusItem(status)
@@ -48,6 +48,11 @@ extension Shelf {
             return
         }
         guard status == nil else { return }
+        let prefs = UserDefaults.standard
+        let key = "NSStatusItem Preferred Position Shelf"
+        let saved = prefs.double(forKey:key)
+        let position = Layout.launcherPosition(saved:saved, divider:prefs.double(forKey:"NSStatusItem Preferred Position Divider"))
+        if position != saved { prefs.set(position, forKey:key) }
         let icon = NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
         icon.autosaveName = "Shelf"
         status = icon

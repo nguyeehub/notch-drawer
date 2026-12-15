@@ -16,7 +16,7 @@ Choose which icons stay in the menu bar and open the rest from the notch.
 
 ![Launching Notch Drawer clears app icons from the menu bar and opens the drawer below the notch, then Hidden expands](docs/open-drawer.gif)
 
-On a notched Mac, the drawer takes up no permanent menu bar space. If no notched display is connected, a menu bar button opens the same drawer.
+**Using an external monitor?** With the lid closed, click the small rectangle with a filled top strip in the menu bar. The button appears automatically whenever the main display has no notch. If the laptop is open, you can still click its notch. When the notched screen becomes the main display again, the button disappears.
 
 ## Install
 

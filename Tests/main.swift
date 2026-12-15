@@ -1,4 +1,15 @@
 import Cocoa
+let cutout = CGRect(x:663,y:950,width:185,height:32)
+precondition(!Layout.needsLauncher(notches:[cutout], forceIcon:false))
+precondition(Layout.needsLauncher(notches:[.null], forceIcon:false))
+precondition(Layout.needsLauncher(notches:[.null,cutout], forceIcon:false))
+precondition(!Layout.needsLauncher(notches:[cutout,.null], forceIcon:false))
+precondition(Layout.needsLauncher(notches:[cutout], forceIcon:true))
+precondition(!Layout.needsLauncher(notches:[], forceIcon:false))
+precondition(Layout.launcherPosition(saved:359,divider:358) < 358)
+precondition(Layout.launcherPosition(saved:220,divider:358) == 220)
+print("8 launcher and display checks passed")
+
 let bar = CGRect(x: 860, y: 0, width: 652, height: 33)
 let icon = CGRect(x: 866, y: 0, width: 44, height: 33)
 func hidden(_ x: CGFloat, _ visible: Bool) -> Bool {
