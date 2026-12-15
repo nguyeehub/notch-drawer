@@ -56,7 +56,7 @@ extension Shelf {
         let icon = NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
         icon.autosaveName = "Shelf"
         status = icon
-        icon.button?.image = NSImage(systemSymbolName:"rectangle.topthird.inset.filled",accessibilityDescription:"Notch Drawer")
+        icon.button?.image = LauncherIcon.image
         icon.button?.toolTip = "Notch Drawer • Right-click for settings and Quit"
         icon.button?.target = self
         icon.button?.action = #selector(iconClick)
