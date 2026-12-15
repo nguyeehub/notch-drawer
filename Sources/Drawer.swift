@@ -113,9 +113,10 @@ struct Drawer: View {
                 }.help("Switch keyboard language").accessibilityLabel("Input")
                 Button(action:model.refresh) {
                     Image(systemName:"arrow.clockwise").frame(width:24,height:24)
-                }.help("Refresh • Right-click to arrange the menu bar").accessibilityLabel("Refresh")
+                }.help("Refresh • Right-click for settings").accessibilityLabel("Refresh")
                 .contextMenu {
                     Button("Arrange Menu Bar…", action:model.arrange)
+                    Toggle("Open at Login", isOn: Binding(get: { LoginItem.enabled }, set: LoginItem.setEnabled))
                     if model.setup { Button("Finish Setup", action:model.finishSetup) }
                 }
                 Button { NSApp.terminate(nil) } label: {

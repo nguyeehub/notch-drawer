@@ -18,6 +18,12 @@ The [Homebrew cask](https://github.com/nguyeehub/homebrew-tap/blob/main/Casks/no
 
 **Update or uninstall** by quitting the app, then running `brew upgrade --cask notch-drawer` or `brew uninstall --cask notch-drawer`. Open the updated app from Applications. macOS may ask you to grant Accessibility again.
 
+### Open at Login
+
+Open Notch Drawer once from Applications. It registers with macOS so it can start quietly when you sign in. Click the notch or the smiling menu bar button when you need the drawer.
+
+Right-click **Refresh** or the smiling menu bar button and choose **Open at Login** to turn it off or back on. Quitting stops the app for the current session. You can also manage it in **System Settings → General → Login Items**.
+
 ### Switching to the cask
 
 Quit Notch Drawer before switching. Your saved drawer order and hidden items use the same preferences.

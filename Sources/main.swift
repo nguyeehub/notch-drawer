@@ -18,6 +18,7 @@ final class Shelf: NSObject, NSApplicationDelegate {
     let worker = DispatchQueue(label: "local.notchdrawer.discovery", qos: .userInitiated)
     var forceIcon = CommandLine.arguments.contains("--icon")
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let loginLaunch = LoginItem.isLoginLaunch(NSAppleEventManager.shared().currentAppleEvent)
         panel.level = .popUpMenu
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         panel.isOpaque = false
@@ -55,7 +56,8 @@ final class Shelf: NSObject, NSApplicationDelegate {
             if event.window !== panel && event.window !== status?.button?.window { panel.orderOut(nil) }
             return event
         }) { monitors.append(local) }
-        openDefault()
+        if !loginLaunch { openDefault() }
+        LoginItem.configureOnce()
     }
     func notch(_ s: NSScreen) -> CGRect {
         guard let left = s.auxiliaryTopLeftArea, let right = s.auxiliaryTopRightArea else { return .null }

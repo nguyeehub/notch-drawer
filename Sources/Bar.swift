@@ -115,6 +115,9 @@ extension Shelf {
             input.submenu = inputMenu()
             option("Arrange Menu Bar…",#selector(showSetup))
             if model.setup { option("Finish Setup",#selector(completeSetup)) }
+            let login = menu.addItem(withTitle:"Open at Login", action:#selector(toggleLogin), keyEquivalent:"")
+            login.target = self
+            login.state = LoginItem.enabled ? .on : .off
             menu.addItem(.separator())
             option("Quit Notch Drawer",#selector(quit))
             if let button = status?.button {
@@ -125,6 +128,8 @@ extension Shelf {
         let p = NSEvent.mouseLocation
         if let screen = NSScreen.screens.first(where: { $0.frame.contains(p) }) { toggle(screen, x: p.x) }
     }
+
+    @objc func toggleLogin() { LoginItem.setEnabled(!LoginItem.enabled) }
 
     func inputMenu() -> NSMenu {
         let menu = NSMenu(title:"Keyboard Input")
