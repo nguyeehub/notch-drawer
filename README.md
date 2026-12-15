@@ -2,7 +2,7 @@
 
 Click your Mac’s notch to open a compact drawer of menu bar apps. Click an icon to use its menu, right-click for its secondary action, or tuck rarely used apps into **Hidden**.
 
-**[Download Notch Drawer for Mac](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.1/Notch-Drawer-0.1.1-universal.dmg)** · macOS 14+ · Apple silicon and Intel · [Release notes](https://github.com/nguyeehub/notch-drawer/releases/latest)
+**[Download Notch Drawer for Mac](https://github.com/nguyeehub/notch-drawer/releases/download/v0.1.2/Notch-Drawer-0.1.2-universal.dmg)** · macOS 14+ · Apple silicon and Intel · [Release notes](https://github.com/nguyeehub/notch-drawer/releases/latest)
 
 ## The problem
 
@@ -16,7 +16,15 @@ Choose which icons stay in the menu bar and open the rest from the notch.
 
 ![Launching Notch Drawer clears app icons from the menu bar and opens the drawer below the notch, then Hidden expands](docs/open-drawer.gif)
 
-**Using an external monitor?** With the lid closed, click the small rectangle with a filled top strip in the menu bar. The button appears automatically whenever the main display has no notch. If the laptop is open, you can still click its notch. When the notched screen becomes the main display again, the button disappears.
+## External monitors and clamshell mode
+
+**With your MacBook lid closed, click the smiling drawer in the external monitor’s menu bar.** The drawer opens under the button. Click again to close it. Right-click the button to arrange the menu bar, switch keyboard input or quit.
+
+![The smiling Notch Drawer button enlarged and at menu bar size on light and dark backgrounds](docs/menu-bar-button.png)
+
+The button appears automatically when your main display has no notch. If you open the lid and keep the external monitor as your main display, both the button and the MacBook notch work. Make the notched display primary again and the button disappears.
+
+**Can’t find the button?** Open Notch Drawer from Applications, right-click **Refresh** and choose **Arrange Menu Bar…**. Hold **⌘ Command**, drag the smiling button to the right of the divider and click **Done**.
 
 ## Install
 
@@ -51,17 +59,17 @@ Run `./build.sh universal` to build both architectures. Grant Accessibility acce
 
 1. On first launch, find the vertical divider **│** in the macOS menu bar. To bring it back later, **right-click Refresh** in the drawer and choose **Arrange Menu Bar…**.
 2. Hold **⌘ Command** and drag icons in the macOS menu bar. Everything **left** of the divider hides. Everything **right** stays visible, space permitting. You can move the divider itself, too.
-3. Click the notch to reopen the drawer if it closed, then click **Done**.
+3. Click the notch or the smiling menu bar button to reopen the drawer if it closed, then click **Done**.
 
 ![Right-clicking Refresh, choosing Arrange Menu Bar, moving an icon to the right of the divider and clicking Done](docs/arrange-menu-bar-with-notch.gif)
 
-**Keep system controls you use on the right.** The divider hides Apple controls too, and they don’t appear in the app grid. The keyboard button lets you switch input languages even if the original Input menu is hidden. On a Mac without a notch, keep the drawer’s launcher on the right.
+**Keep system controls you use on the right.** The divider hides Apple controls too, and they don’t appear in the app grid. The keyboard button lets you switch input languages even if the original Input menu is hidden. Keep the smiling button on the right whenever it appears.
 
 ## Clicks and shortcuts
 
 | Action | What happens |
 | --- | --- |
-| Click the notch or fallback launcher | Open or close the drawer. |
+| Click the notch or smiling menu bar button | Open or close the drawer. |
 | Click an app | Ask the app to open its usual menu or perform its primary action. |
 | Right-click or Control-click an app | Request its secondary menu. Some apps give both buttons the same action. |
 | Option-click an app | Temporarily reveal the menu bar icons for apps that need a visible icon to open correctly. |
